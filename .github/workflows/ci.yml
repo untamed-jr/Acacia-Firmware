@@ -22,3 +22,10 @@ jobs:
         with:
           name: Acacia-asset-pack
           path: theme/dist/Acacia/
+
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Firmware host unit tests
+        run: bash firmware/tests/run.sh
