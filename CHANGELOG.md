@@ -1,5 +1,6 @@
 ### Added:
 - Acacia Firmware (in progress): Momentum `mntm-012` with the Acacia theme built in, built by `firmware/build.sh`
+- **Masonic Path** setting under Momentum Settings → Misc → Dolphin: Not chosen, York Rite or Scottish Rite
 - 63 levels instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so upgrading keeps your level; level 63 needs 68,541 XP
 
 ### Updated:

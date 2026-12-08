@@ -1,0 +1,81 @@
+diff --git a/applications/main/momentum_app/scenes/momentum_app_scene_misc_dolphin.c b/applications/main/momentum_app/scenes/momentum_app_scene_misc_dolphin.c
+index 131205a..0b41216 100644
+--- a/applications/main/momentum_app/scenes/momentum_app_scene_misc_dolphin.c
++++ b/applications/main/momentum_app/scenes/momentum_app_scene_misc_dolphin.c
+@@ -5,6 +5,7 @@ enum VarItemListIndex {
+     VarItemListIndexDolphinXp,
+     VarItemListIndexDolphinAngry,
+     VarItemListIndexButthurtTimer,
++    VarItemListIndexMasonicPath,
+ };
+ 
+ void momentum_app_scene_misc_dolphin_var_item_list_callback(void* context, uint32_t index) {
+@@ -109,6 +110,19 @@ static void momentum_app_scene_misc_dolphin_butthurt_timer_changed(VariableItem*
+     app->save_dolphin = true;
+ }
+ 
++const char* const masonic_path_names[] = {
++    "Not chosen",
++    "York Rite",
++    "Scottish Rite",
++};
++static void momentum_app_scene_misc_dolphin_masonic_path_changed(VariableItem* item) {
++    MomentumApp* app = variable_item_get_context(item);
++    uint8_t index = variable_item_get_current_value_index(item);
++    variable_item_set_current_value_text(item, masonic_path_names[index]);
++    momentum_settings.acacia_path = index;
++    app->save_settings = true;
++}
++
+ void momentum_app_scene_misc_dolphin_on_enter(void* context) {
+     MomentumApp* app = context;
+     VariableItemList* var_item_list = app->var_item_list;
+@@ -178,6 +192,16 @@ void momentum_app_scene_misc_dolphin_on_enter(void* context) {
+         "Happy Mode\n"
+         "is enabled!");
+ 
++    item = variable_item_list_add(
++        var_item_list,
++        "Masonic Path",
++        COUNT_OF(masonic_path_names),
++        momentum_app_scene_misc_dolphin_masonic_path_changed,
++        app);
++    value_index = MIN(momentum_settings.acacia_path, COUNT_OF(masonic_path_names) - 1);
++    variable_item_set_current_value_index(item, value_index);
++    variable_item_set_current_value_text(item, masonic_path_names[value_index]);
++
+     variable_item_list_set_enter_callback(
+         var_item_list, momentum_app_scene_misc_dolphin_var_item_list_callback, app);
+ 
+diff --git a/lib/momentum/settings.c b/lib/momentum/settings.c
+index 9aeec73..a7abd83 100644
+--- a/lib/momentum/settings.c
++++ b/lib/momentum/settings.c
+@@ -47,6 +47,7 @@ MomentumSettings momentum_settings = {
+     .spoof_color = FuriHalVersionColorUnknown, // Real
+     .rpc_color_fg = {{ScreenColorModeDefault, {.value = 0x000000}}}, // Default Black
+     .rpc_color_bg = {{ScreenColorModeDefault, {.value = 0xFF8200}}}, // Default Orange
++    .acacia_path = 0, // Not chosen
+ };
+ 
+ typedef enum {
+@@ -121,6 +122,7 @@ static const struct {
+     {setting_enum(spoof_color, FuriHalVersionColorCount)},
+     {setting_uint(rpc_color_fg, 0x000000, 0xFFFFFF)},
+     {setting_uint(rpc_color_bg, 0x000000, 0xFFFFFF)},
++    {setting_uint(acacia_path, 0, 2)},
+ };
+ 
+ void momentum_settings_load(void) {
+diff --git a/lib/momentum/settings.h b/lib/momentum/settings.h
+index 87a259d..75e26e2 100644
+--- a/lib/momentum/settings.h
++++ b/lib/momentum/settings.h
+@@ -104,6 +104,7 @@ typedef struct {
+     FuriHalVersionColor spoof_color;
+     ScreenFrameColor rpc_color_fg;
+     ScreenFrameColor rpc_color_bg;
++    uint8_t acacia_path; // AcaciaPath: 0 not chosen, 1 York Rite, 2 Scottish Rite
+ } MomentumSettings;
+ 
+ void momentum_settings_save(void);
