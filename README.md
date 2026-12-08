@@ -98,8 +98,8 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 - [x] Degrees after the 3rd follow your path: York Rite 4–13 (Mark Master to Order of the Temple), or Scottish Rite 4°–32° (Secret Master to Master of the Royal Secret)
 - [x] Scottish Rite 33° is "Super Secret, Invite Only"; after a path's real degrees come joke degrees up to 63° (York from 14°, Scottish from 34°)
 - [x] Degree number and name on the profile screen, in place of the mood line
-- [ ] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction)
-- [ ] Degree name with each level-up
+- [x] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction)
+- [x] Degree name with each level-up
 - [ ] Extra apps from Unleashed and RogueMaster
 - [ ] Firmware releases (`.tgz` for qFlipper and the web updater) next to the theme pack
 

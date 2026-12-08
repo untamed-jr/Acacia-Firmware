@@ -1,0 +1,220 @@
+diff --git a/applications/services/desktop/animations/animation_manager.c b/applications/services/desktop/animations/animation_manager.c
+index 6682265..8fd6d46 100644
+--- a/applications/services/desktop/animations/animation_manager.c
++++ b/applications/services/desktop/animations/animation_manager.c
+@@ -4,6 +4,7 @@
+ #include <furi_hal.h>
+ #include <dolphin/dolphin.h>
+ #include <dolphin/helpers/dolphin_state.h>
++#include <dolphin/helpers/acacia_degrees.h>
+ #include <power/power_service/power.h>
+ #include <storage/storage.h>
+ #include <assets_icons.h>
+@@ -57,6 +58,7 @@ struct AnimationManager {
+     bool blocking_shown_sd_ok  : 1;
+     bool levelup_pending       : 1;
+     bool levelup_active        : 1;
++    uint8_t levelup_new_level; // Level reached by the level-up being shown
+ };
+ 
+ static StorageAnimation*
+@@ -181,6 +183,34 @@ void animation_manager_new_idle_process(AnimationManager* animation_manager) {
+     }
+ }
+ 
++static void animation_manager_levelup_choice_callback(void* context, bool right) {
++    furi_assert(context);
++    AnimationManager* animation_manager = context;
++
++    momentum_settings.acacia_path = right ? AcaciaPathScottish : AcaciaPathYork;
++    momentum_settings_save();
++    one_shot_view_set_caption(
++        animation_manager->one_shot_view,
++        "You are now:",
++        acacia_degree_name(
++            animation_manager->levelup_new_level, (AcaciaPath)momentum_settings.acacia_path));
++}
++
++static void animation_manager_show_levelup_degree(AnimationManager* animation_manager) {
++    uint8_t level = animation_manager->levelup_new_level;
++    AcaciaPath path = (AcaciaPath)momentum_settings.acacia_path;
++
++    if(level >= 4 && path == AcaciaPathNone) {
++        one_shot_view_set_choice(
++            animation_manager->one_shot_view,
++            animation_manager_levelup_choice_callback,
++            animation_manager);
++    } else {
++        one_shot_view_set_caption(
++            animation_manager->one_shot_view, "You are now:", acacia_degree_name(level, path));
++    }
++}
++
+ /* reaction to animation_manager->interact_callback() */
+ bool animation_manager_interact_process(AnimationManager* animation_manager) {
+     furi_assert(animation_manager);
+@@ -189,8 +219,12 @@ bool animation_manager_interact_process(AnimationManager* animation_manager) {
+     if(animation_manager->levelup_pending) {
+         animation_manager->levelup_pending = false;
+         animation_manager->levelup_active = true;
+-        animation_manager_switch_to_one_shot_view(animation_manager);
+         Dolphin* dolphin = furi_record_open(RECORD_DOLPHIN);
++        // Read the level before the (asynchronous) upgrade: the popup names the next one
++        DolphinStats stats = dolphin_stats(dolphin);
++        animation_manager->levelup_new_level = stats.level + 1;
++        animation_manager_switch_to_one_shot_view(animation_manager);
++        animation_manager_show_levelup_degree(animation_manager);
+         dolphin_upgrade_level(dolphin);
+         furi_record_close(RECORD_DOLPHIN);
+     } else if(animation_manager->levelup_active) {
+diff --git a/applications/services/desktop/animations/views/one_shot_animation_view.c b/applications/services/desktop/animations/views/one_shot_animation_view.c
+index 66ee7f8..d7bb80a 100644
+--- a/applications/services/desktop/animations/views/one_shot_animation_view.c
++++ b/applications/services/desktop/animations/views/one_shot_animation_view.c
+@@ -2,6 +2,7 @@
+ #include "one_shot_animation_view.h"
+ #include <furi.h>
+ #include <gui/canvas.h>
++#include <gui/elements.h>
+ #include <gui/view.h>
+ #include <gui/icon_i.h>
+ #include <stdint.h>
+@@ -15,14 +16,37 @@ struct OneShotView {
+     FuriTimer* update_timer;
+     OneShotInteractCallback interact_callback;
+     void* interact_callback_context;
++    OneShotChoiceCallback choice_callback;
++    void* choice_callback_context;
+ };
+ 
+ typedef struct {
+     const Icon* icon;
+     uint32_t index;
+     bool block_input;
++    const char* title;
++    const char* text;
++    bool choice;
+ } OneShotViewModel;
+ 
++static void one_shot_view_draw_card(Canvas* canvas, OneShotViewModel* model) {
++    canvas_set_color(canvas, ColorWhite);
++    canvas_draw_box(canvas, 0, 0, canvas_width(canvas), canvas_height(canvas));
++    canvas_set_color(canvas, ColorBlack);
++
++    canvas_set_font(canvas, FontPrimary);
++    canvas_draw_str_aligned(canvas, 64, 12, AlignCenter, AlignBottom, model->title);
++
++    canvas_set_font(canvas, FontSecondary);
++    if(model->text) {
++        elements_text_box(canvas, 4, 18, 120, 34, AlignCenter, AlignCenter, model->text, false);
++    }
++    if(model->choice) {
++        elements_button_left(canvas, "York");
++        elements_button_right(canvas, "Scottish");
++    }
++}
++
+ static void one_shot_view_update_timer_callback(void* context) {
+     OneShotView* view = context;
+ 
+@@ -41,6 +65,10 @@ static void one_shot_view_draw(Canvas* canvas, void* model_) {
+     furi_assert(model_);
+ 
+     OneShotViewModel* model = model_;
++    if(!model->block_input && model->title) {
++        one_shot_view_draw_card(canvas, model);
++        return;
++    }
+     furi_check(model->index < model->icon->frame_count);
+     uint8_t y_offset = canvas_height(canvas) - model->icon->height;
+     canvas_draw_bitmap(
+@@ -61,8 +89,17 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
+ 
+     OneShotViewModel* model = view_get_model(view->view);
+     consumed = model->block_input;
++    bool choice = model->choice;
+     view_commit_model(view->view, false);
+ 
++    if(!consumed && choice && (event->key == InputKeyLeft || event->key == InputKeyRight)) {
++        // A pending path choice owns Left and Right; other keys leave the card in place
++        consumed = true;
++        if(event->type == InputTypeShort && view->choice_callback) {
++            view->choice_callback(view->choice_callback_context, event->key == InputKeyRight);
++        }
++    }
++
+     if(!consumed) {
+         if(event->key == InputKeyRight) {
+             /* Right button reserved for animation activation, so consume */
+@@ -81,6 +118,8 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
+ OneShotView* one_shot_view_alloc(void) {
+     OneShotView* view = malloc(sizeof(OneShotView));
+     view->view = view_alloc();
++    view->choice_callback = NULL;
++    view->choice_callback_context = NULL;
+     view->update_timer =
+         furi_timer_alloc(one_shot_view_update_timer_callback, FuriTimerTypePeriodic, view);
+ 
+@@ -120,6 +159,9 @@ void one_shot_view_start_animation(OneShotView* view, const Icon* icon) {
+     model->index = 0;
+     model->icon = asset_packs_swap_icon(icon);
+     model->block_input = true;
++    model->title = NULL;
++    model->text = NULL;
++    model->choice = false;
+     view_commit_model(view->view, true);
+     furi_timer_start(view->update_timer, 1000 / model->icon->frame_rate);
+ }
+@@ -129,3 +171,26 @@ View* one_shot_view_get_view(OneShotView* view) {
+ 
+     return view->view;
+ }
++
++void one_shot_view_set_caption(OneShotView* view, const char* title, const char* text) {
++    furi_assert(view);
++
++    OneShotViewModel* model = view_get_model(view->view);
++    model->title = title;
++    model->text = text;
++    model->choice = false;
++    view_commit_model(view->view, true);
++}
++
++void one_shot_view_set_choice(OneShotView* view, OneShotChoiceCallback callback, void* context) {
++    furi_assert(view);
++
++    view->choice_callback = callback;
++    view->choice_callback_context = context;
++
++    OneShotViewModel* model = view_get_model(view->view);
++    model->title = "Choose your path";
++    model->text = "York Rite or Scottish Rite?";
++    model->choice = true;
++    view_commit_model(view->view, true);
++}
+diff --git a/applications/services/desktop/animations/views/one_shot_animation_view.h b/applications/services/desktop/animations/views/one_shot_animation_view.h
+index 3f78e60..f775a47 100644
+--- a/applications/services/desktop/animations/views/one_shot_animation_view.h
++++ b/applications/services/desktop/animations/views/one_shot_animation_view.h
+@@ -5,6 +5,7 @@
+ #include <stdint.h>
+ 
+ typedef void (*OneShotInteractCallback)(void*);
++typedef void (*OneShotChoiceCallback)(void* context, bool right);
+ typedef struct OneShotView OneShotView;
+ 
+ OneShotView* one_shot_view_alloc(void);
+@@ -15,3 +16,13 @@ void one_shot_view_set_interact_callback(
+     void* context);
+ void one_shot_view_start_animation(OneShotView* view, const Icon* icon);
+ View* one_shot_view_get_view(OneShotView* view);
++
++/** After the animation, show a card with a bold title and wrapped text instead of
++ * the last frames. Strings must stay valid while the view shows them. Clears a
++ * pending choice. */
++void one_shot_view_set_caption(OneShotView* view, const char* title, const char* text);
++
++/** After the animation, show the Choose your path card. Left calls callback with
++ * right == false, Right with right == true; both are consumed, and Right does not
++ * dismiss the view while the choice is pending. */
++void one_shot_view_set_choice(OneShotView* view, OneShotChoiceCallback callback, void* context);

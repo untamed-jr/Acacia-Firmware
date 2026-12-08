@@ -1,6 +1,7 @@
 #include "acacia_degrees.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #define BLUE_LODGE_COUNT 3
 #define BLUE_LODGE_LAST  3
@@ -13,109 +14,113 @@
 #define NO_PATH_NAME "Master Mason (choose a path)"
 #define SUPER_NAME   "Super Secret, Invite Only"
 
-static const char* const blue_lodge[] = {
-    "Entered Apprentice",
-    "Fellowcraft",
-    "Master Mason",
-};
+static const char blue_lodge[] =
+    "Entered Apprentice\0"
+    "Fellowcraft\0"
+    "Master Mason\0";
 
-static const char* const york_names[] = {
-    "Mark Master",
-    "Past Master",
-    "Most Excellent Master",
-    "Royal Arch Mason",
-    "Royal Master",
-    "Select Master",
-    "Super Excellent Master",
-    "Order of the Red Cross",
-    "Order of Malta",
-    "Order of the Temple",
-};
+static const char york_names[] =
+    "Mark Master\0"
+    "Past Master\0"
+    "Most Excellent Master\0"
+    "Royal Arch Mason\0"
+    "Royal Master\0"
+    "Select Master\0"
+    "Super Excellent Master\0"
+    "Order of the Red Cross\0"
+    "Order of Malta\0"
+    "Order of the Temple\0";
 
-static const char* const scottish_names[] = {
-    "Secret Master",
-    "Perfect Master",
-    "Intimate Secretary",
-    "Provost and Judge",
-    "Intendant of the Building",
-    "Elu of the Nine",
-    "Elu of the Fifteen",
-    "Elu of the Twelve",
-    "Master Architect",
-    "Royal Arch of Solomon",
-    "Perfect Elu",
-    "Knight of the East",
-    "Prince of Jerusalem",
-    "Knight of the East and West",
-    "Knight Rose Croix",
-    "Pontiff",
-    "Master of the Symbolic Lodge",
-    "Noachite or Prussian Knight",
-    "Knight of the Royal Axe",
-    "Chief of the Tabernacle",
-    "Prince of the Tabernacle",
-    "Knight of the Brazen Serpent",
-    "Prince of Mercy",
-    "Knight Commander of the Temple",
-    "Knight of the Sun",
-    "Scottish Knight of St. Andrew",
-    "Knight Kadosh",
-    "Inspector Inquisitor",
-    "Master of the Royal Secret",
-};
+static const char scottish_names[] =
+    "Secret Master\0"
+    "Perfect Master\0"
+    "Intimate Secretary\0"
+    "Provost and Judge\0"
+    "Intendant of the Building\0"
+    "Elu of the Nine\0"
+    "Elu of the Fifteen\0"
+    "Elu of the Twelve\0"
+    "Master Architect\0"
+    "Royal Arch of Solomon\0"
+    "Perfect Elu\0"
+    "Knight of the East\0"
+    "Prince of Jerusalem\0"
+    "Knight of the East and West\0"
+    "Knight Rose Croix\0"
+    "Pontiff\0"
+    "Master of the Symbolic Lodge\0"
+    "Noachite or Prussian Knight\0"
+    "Knight of the Royal Axe\0"
+    "Chief of the Tabernacle\0"
+    "Prince of the Tabernacle\0"
+    "Knight of the Brazen Serpent\0"
+    "Prince of Mercy\0"
+    "Knight Commander of the Temple\0"
+    "Knight of the Sun\0"
+    "Scottish Knight of St. Andrew\0"
+    "Knight Kadosh\0"
+    "Inspector Inquisitor\0"
+    "Master of the Royal Secret\0";
 
-static const char* const joke_names[] = {
-    "Keeper of the Canned Green Beans",
-    "Knight of the Pancake Breakfast",
-    "Rider of the Goat",
-    "Reader of the Previous Minutes",
-    "Grand Balloter of the Light Bulb",
-    "Past Master of \"Not How We Did It\"",
-    "Still Waiting on the Illuminati Check",
-    "Keeper of \"It's a Secret\"",
-    "Grand Pancake Flipper",
-    "Grand Inquisitor of Points In or Out",
-    "Prince of the Spaghetti Dinner",
-    "Knight of the Secret Handshake",
-    "Chairman of World Domination (Tabled)",
-    "Grand Washer of Breakfast Dishes",
-    "Sublime Reheater of the Sausage",
-    "Keeper of the Coffee Pot",
-    "Bought the Ring on Amazon",
-    "Exalted Asker of 2B1ASK1",
-    "Grand Lizard Person, Retired",
-    "Volunteered for Senior Deacon Again",
-    "Knight of the Folding Chair",
-    "Most Excellent Debater of Dues",
-    "Guardian of the Thermostat",
-    "Knight of the Square and Compass Bumper Sticker",
-    "Knight of the Tiny Parade Car",
-    "Prince of the Unfinished Proficiency",
-    "Grand Treasurer of the Festive Board",
-    "Certified National Treasure Expert",
-    "Thrice Illustrious Latecomer",
-    "Supreme Grand Green Bean",
-    "Grand Steward of the Ice Machine",
-    "Knight of the Name Tag",
-    "Keeper of the Sacred Tupperware",
-    "Prince of the Parking Lot",
-    "Knight of the Long Toast",
-    "Grand Master of the Group Photo",
-    "Illustrious Finder of Reading Glasses",
-    "Most Venerable Early Bird",
-    "Grand Marshal of the Buffet Line",
-    "Knight of the Last Donut",
-    "Grand Herald of Announcements",
-    "Knight of the Raffle Ticket",
-    "Grand Custodian of the Coffee Filters",
-    "Exalted Keeper of the Spare Batteries",
-    "Most Patient Listener to Past Masters",
-    "Grand Archivist of Old Photos",
-    "Grand Commander of Casseroles",
-    "Knight of the Second Helping",
-    "Prince of the Perfect Parallel Park",
-    "Ultimate Grand Green Bean Emeritus",
-};
+static const char joke_names[] =
+    "Keeper of the Canned Green Beans\0"
+    "Knight of the Pancake Breakfast\0"
+    "Rider of the Goat\0"
+    "Reader of the Previous Minutes\0"
+    "Grand Balloter of the Light Bulb\0"
+    "Past Master of \"Not How We Did It\"\0"
+    "Still Waiting on the Illuminati Check\0"
+    "Keeper of \"It's a Secret\"\0"
+    "Grand Pancake Flipper\0"
+    "Grand Inquisitor of Points In or Out\0"
+    "Prince of the Spaghetti Dinner\0"
+    "Knight of the Secret Handshake\0"
+    "Chairman of World Domination (Tabled)\0"
+    "Grand Washer of Breakfast Dishes\0"
+    "Sublime Reheater of the Sausage\0"
+    "Keeper of the Coffee Pot\0"
+    "Bought the Ring on Amazon\0"
+    "Exalted Asker of 2B1ASK1\0"
+    "Grand Lizard Person, Retired\0"
+    "Volunteered for Senior Deacon Again\0"
+    "Knight of the Folding Chair\0"
+    "Most Excellent Debater of Dues\0"
+    "Guardian of the Thermostat\0"
+    "Knight of the Square and Compass Bumper Sticker\0"
+    "Knight of the Tiny Parade Car\0"
+    "Prince of the Unfinished Proficiency\0"
+    "Grand Treasurer of the Festive Board\0"
+    "Certified National Treasure Expert\0"
+    "Thrice Illustrious Latecomer\0"
+    "Supreme Grand Green Bean\0"
+    "Grand Steward of the Ice Machine\0"
+    "Knight of the Name Tag\0"
+    "Keeper of the Sacred Tupperware\0"
+    "Prince of the Parking Lot\0"
+    "Knight of the Long Toast\0"
+    "Grand Master of the Group Photo\0"
+    "Illustrious Finder of Reading Glasses\0"
+    "Most Venerable Early Bird\0"
+    "Grand Marshal of the Buffet Line\0"
+    "Knight of the Last Donut\0"
+    "Grand Herald of Announcements\0"
+    "Knight of the Raffle Ticket\0"
+    "Grand Custodian of the Coffee Filters\0"
+    "Exalted Keeper of the Spare Batteries\0"
+    "Most Patient Listener to Past Masters\0"
+    "Grand Archivist of Old Photos\0"
+    "Grand Commander of Casseroles\0"
+    "Knight of the Second Helping\0"
+    "Prince of the Perfect Parallel Park\0"
+    "Ultimate Grand Green Bean Emeritus\0";
+
+// Each name table is one blob of NUL-terminated strings, not an array of pointers:
+// it saves the pointer tables' flash, which the firmware image is short of.
+static const char* acacia_nth(const char* blob, unsigned n) {
+    while(n--)
+        blob += strlen(blob) + 1;
+    return blob;
+}
 
 // Level 0 counts as 1, levels above ACACIA_LEVEL_MAX count as the max.
 static uint8_t acacia_clamp_level(uint8_t level) {
@@ -134,16 +139,16 @@ const char* acacia_degree_name(uint8_t level, AcaciaPath path) {
     level = acacia_clamp_level(level);
     path = acacia_clamp_path(path);
 
-    if(level <= BLUE_LODGE_LAST) return blue_lodge[level - 1];
+    if(level <= BLUE_LODGE_LAST) return acacia_nth(blue_lodge, level - 1);
 
     switch(path) {
     case AcaciaPathYork:
-        if(level <= YORK_LAST) return york_names[level - YORK_FIRST];
-        return joke_names[level - (YORK_LAST + 1)];
+        if(level <= YORK_LAST) return acacia_nth(york_names, level - YORK_FIRST);
+        return acacia_nth(joke_names, level - (YORK_LAST + 1));
     case AcaciaPathScottish:
-        if(level <= SCOTTISH_LAST) return scottish_names[level - SCOTTISH_FIRST];
+        if(level <= SCOTTISH_LAST) return acacia_nth(scottish_names, level - SCOTTISH_FIRST);
         if(level == SCOTTISH_SUPER) return SUPER_NAME;
-        return joke_names[level - (SCOTTISH_SUPER + 1)];
+        return acacia_nth(joke_names, level - (SCOTTISH_SUPER + 1));
     default:
         return NO_PATH_NAME;
     }
