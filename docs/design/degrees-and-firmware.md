@@ -43,7 +43,7 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 | 11 | Order of the Red Cross |
 | 12 | Order of Malta |
 | 13 | Order of the Temple |
-| 14–63 | 14°–63°: joke degrees 1–50 (no 33° title; the number is the level) |
+| 14–63 | 14°–63°: joke degrees, starting with 14° Keeper of the Canned Green Beans (no special 33°) |
 
 ### Scottish Rite path (Southern Jurisdiction, which includes Los Angeles)
 
@@ -79,73 +79,77 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 | 31 | 31° Inspector Inquisitor |
 | 32 | 32° Master of the Royal Secret |
 | 33 | **33° Super Secret, Invite Only** (the joke stand-in for Inspector General Honorary) |
-| 34–63 | 34°–63°: joke degrees 1–30 |
+| 34–63 | 34°–63°: joke degrees, starting with 34° Keeper of the Canned Green Beans |
 
-Both paths end at level 63. York uses all 50 joke degrees; Scottish uses the first 30.
+Both paths end at level 63. Joke degrees only come after a path's real degrees: York gets 50 of
+them (14°–63°), Scottish gets 30 (34°–63°).
 
-Joke degrees are numbered by level on both paths: level 40 is 40° on either path. On the York path
-that means the first joke degree is 14° Keeper of the Canned Green Beans, right after the Order of the Temple.
-
-### Joke degrees (shared list, in order)
+### Joke degrees (only after the real degrees end)
 
 Taken from the running jokes Masons make about themselves on r/freemasonry and in Masonic humor
 columns: the canned green beans at every lodge dinner, the goat that new members are told they will
 ride, reading the minutes, voting on how to change a light bulb, Past Masters who say "that's not how
 we did it", the Illuminati check that never arrives, "points in or out" ring posts, 2B1ASK1, rings
 bought online by non-members, Shriner parade cars and pancake-breakfast world domination.
-Joke 30 (where the Scottish path ends) and joke 50 (where the York path ends) are both green-bean
-finales. None of them touch actual ritual.
+Both paths end at 63° on a green-bean finale. None of them touch actual ritual.
 
-1. Keeper of the Canned Green Beans
-2. Knight of the Pancake Breakfast
-3. Rider of the Goat
-4. Reader of the Previous Minutes
-5. Grand Balloter of the Light Bulb
-6. Past Master of "Not How We Did It"
-7. Still Waiting on the Illuminati Check
-8. Keeper of "It's a Secret"
-9. Grand Pancake Flipper
-10. Grand Inquisitor of Points In or Out
-11. Prince of the Spaghetti Dinner
-12. Knight of the Secret Handshake
-13. Chairman of World Domination (Tabled)
-14. Grand Washer of Breakfast Dishes
-15. Sublime Reheater of the Sausage
-16. Keeper of the Coffee Pot
-17. Bought the Ring on Amazon
-18. Exalted Asker of 2B1ASK1
-19. Grand Lizard Person, Retired
-20. Volunteered for Senior Deacon Again
-21. Knight of the Folding Chair
-22. Most Excellent Debater of Dues
-23. Guardian of the Thermostat
-24. Knight of the Square and Compass Bumper Sticker
-25. Knight of the Tiny Parade Car
-26. Prince of the Unfinished Proficiency
-27. Grand Treasurer of the Festive Board
-28. Certified National Treasure Expert
-29. Thrice Illustrious Latecomer
-30. Supreme Grand Green Bean
-31. Grand Steward of the Ice Machine
-32. Knight of the Name Tag
-33. Keeper of the Sacred Tupperware
-34. Prince of the Parking Lot
-35. Knight of the Long Toast
-36. Grand Master of the Group Photo
-37. Illustrious Finder of Reading Glasses
-38. Most Venerable Early Bird
-39. Grand Marshal of the Buffet Line
-40. Knight of the Last Donut
-41. Grand Herald of Announcements
-42. Knight of the Raffle Ticket
-43. Grand Custodian of the Coffee Filters
-44. Exalted Keeper of the Spare Batteries
-45. Most Patient Listener to Past Masters
-46. Grand Archivist of Old Photos
-47. Grand Commander of Casseroles
-48. Knight of the Second Helping
-49. Prince of the Perfect Parallel Park
-50. Ultimate Grand Green Bean Emeritus
+The joke names run in the same order on both paths and start right after that path's last real
+degree: York goes from 13° Order of the Temple to 14° Keeper of the Canned Green Beans, and Scottish
+goes from 32° Master of the Royal Secret through 33° Super Secret, Invite Only to 34° Keeper of the
+Canned Green Beans. Scottish runs out of levels at 63°, so it gets the first 30 names.
+
+| York path | Scottish path | Joke degree |
+|---|---|---|
+| 14° | 34° | Keeper of the Canned Green Beans |
+| 15° | 35° | Knight of the Pancake Breakfast |
+| 16° | 36° | Rider of the Goat |
+| 17° | 37° | Reader of the Previous Minutes |
+| 18° | 38° | Grand Balloter of the Light Bulb |
+| 19° | 39° | Past Master of "Not How We Did It" |
+| 20° | 40° | Still Waiting on the Illuminati Check |
+| 21° | 41° | Keeper of "It's a Secret" |
+| 22° | 42° | Grand Pancake Flipper |
+| 23° | 43° | Grand Inquisitor of Points In or Out |
+| 24° | 44° | Prince of the Spaghetti Dinner |
+| 25° | 45° | Knight of the Secret Handshake |
+| 26° | 46° | Chairman of World Domination (Tabled) |
+| 27° | 47° | Grand Washer of Breakfast Dishes |
+| 28° | 48° | Sublime Reheater of the Sausage |
+| 29° | 49° | Keeper of the Coffee Pot |
+| 30° | 50° | Bought the Ring on Amazon |
+| 31° | 51° | Exalted Asker of 2B1ASK1 |
+| 32° | 52° | Grand Lizard Person, Retired |
+| 33° | 53° | Volunteered for Senior Deacon Again |
+| 34° | 54° | Knight of the Folding Chair |
+| 35° | 55° | Most Excellent Debater of Dues |
+| 36° | 56° | Guardian of the Thermostat |
+| 37° | 57° | Knight of the Square and Compass Bumper Sticker |
+| 38° | 58° | Knight of the Tiny Parade Car |
+| 39° | 59° | Prince of the Unfinished Proficiency |
+| 40° | 60° | Grand Treasurer of the Festive Board |
+| 41° | 61° | Certified National Treasure Expert |
+| 42° | 62° | Thrice Illustrious Latecomer |
+| 43° | 63° | Supreme Grand Green Bean (last Scottish degree) |
+| 44° | – | Grand Steward of the Ice Machine |
+| 45° | – | Knight of the Name Tag |
+| 46° | – | Keeper of the Sacred Tupperware |
+| 47° | – | Prince of the Parking Lot |
+| 48° | – | Knight of the Long Toast |
+| 49° | – | Grand Master of the Group Photo |
+| 50° | – | Illustrious Finder of Reading Glasses |
+| 51° | – | Most Venerable Early Bird |
+| 52° | – | Grand Marshal of the Buffet Line |
+| 53° | – | Knight of the Last Donut |
+| 54° | – | Grand Herald of Announcements |
+| 55° | – | Knight of the Raffle Ticket |
+| 56° | – | Grand Custodian of the Coffee Filters |
+| 57° | – | Exalted Keeper of the Spare Batteries |
+| 58° | – | Most Patient Listener to Past Masters |
+| 59° | – | Grand Archivist of Old Photos |
+| 60° | – | Grand Commander of Casseroles |
+| 61° | – | Knight of the Second Helping |
+| 62° | – | Prince of the Perfect Parallel Park |
+| 63° | – | Ultimate Grand Green Bean Emeritus (last York degree) |
 
 ## What you see on the Flipper
 
