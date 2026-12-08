@@ -1,6 +1,6 @@
 # Design: Acacia Firmware and the degree system
 
-Status: **draft, waiting for approval**
+Status: **approved** (York joke degrees are numbered, per review)
 
 ## What and why
 
@@ -43,7 +43,7 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 | 11 | Order of the Red Cross |
 | 12 | Order of Malta |
 | 13 | Order of the Temple |
-| 14–63 | Joke degrees 1–50 (no 33°, no degree numbers) |
+| 14–63 | 14°–63°: joke degrees 1–50 (no 33° title; the number is the level) |
 
 ### Scottish Rite path (Southern Jurisdiction, which includes Los Angeles)
 
@@ -82,6 +82,9 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 | 34–63 | 34°–63°: joke degrees 1–30 |
 
 Both paths end at level 63. York uses all 50 joke degrees; Scottish uses the first 30.
+
+Joke degrees are numbered by level on both paths: level 40 is 40° on either path. On the York path
+that means the first joke degree is 14° Keeper of the Coffee Pot, right after the Order of the Temple.
 
 ### Joke degrees (shared list, in order)
 
@@ -141,7 +144,8 @@ Both paths end at level 63. York uses all 50 joke degrees; Scottish uses the fir
 **Profile screen.** The three text lines next to the sprig portrait become:
 
 1. The Flipper's name, unchanged
-2. The degree number: `3°` for Blue Lodge degrees, `18°` on the Scottish path, `York 7` on the York path
+2. The degree number: `3°` for Blue Lodge degrees, `18°` on the Scottish path, `York 7` for the real York
+   degrees, and the level with a ° for every joke degree (`14°`, `40°`)
 3. The degree name, scrolling sideways when it doesn't fit (the line holds about 11 characters)
 
 The "Mood: Happy" line goes away. The sprig portrait already shows mood by blooming or wilting.
