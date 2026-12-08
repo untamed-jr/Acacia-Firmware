@@ -1,6 +1,6 @@
 # Design: Acacia Firmware and the degree system
 
-Status: **approved** (York joke degrees are numbered, per review)
+Status: **approved** (York joke degrees are numbered; joke names reworked around Masonic running jokes, per review)
 
 ## What and why
 
@@ -84,60 +84,68 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 Both paths end at level 63. York uses all 50 joke degrees; Scottish uses the first 30.
 
 Joke degrees are numbered by level on both paths: level 40 is 40° on either path. On the York path
-that means the first joke degree is 14° Keeper of the Coffee Pot, right after the Order of the Temple.
+that means the first joke degree is 14° Keeper of the Canned Green Beans, right after the Order of the Temple.
 
 ### Joke degrees (shared list, in order)
 
-1. Keeper of the Coffee Pot
-2. Grand Inspector of the Potluck
-3. Knight of the Folding Chair
-4. Past Master of Excuses
-5. Guardian of the Thermostat
-6. Most Worshipful Dishwasher
-7. Prince of the Pancake Breakfast
-8. Grand Keeper of the Parking Lot
-9. Knight of the Endless Minutes
-10. Keeper of the Lost Apron
-11. Grand Polisher of the Gavel
-12. Sublime Master of the Fish Fry
-13. Grand Treasurer of Spare Change
-14. Knight of the Squeaky Floor
-15. Grand Lecturer of Long Stories
-16. Keeper of the Spare Key Cards
-17. Sovereign Prince of Leftovers
-18. Knight of the Dad Joke
-19. Most Excellent Napper
-20. Grand Inquisitor of the Seating Chart
-21. Worshipful Master of the Remote
-22. Illustrious Breaker of Ties
-23. Grand Commander of Casseroles
-24. Supreme Keeper of the Snack Table
-25. Knight of the Loud Clap
-26. Grand Archivist of Old Photos
-27. Thrice Illustrious Latecomer
-28. Grand Warden of the Coat Rack
-29. Knight of the Last Donut
-30. Sovereign Grand Poobah
+Taken from the running jokes Masons make about themselves on r/freemasonry and in Masonic humor
+columns: the canned green beans at every lodge dinner, the goat that new members are told they will
+ride, reading the minutes, voting on how to change a light bulb, Past Masters who say "that's not how
+we did it", the Illuminati check that never arrives, "points in or out" ring posts, 2B1ASK1, rings
+bought online by non-members, Shriner parade cars and pancake-breakfast world domination.
+Joke 30 (where the Scottish path ends) and joke 50 (where the York path ends) are both green-bean
+finales. None of them touch actual ritual.
+
+1. Keeper of the Canned Green Beans
+2. Knight of the Pancake Breakfast
+3. Rider of the Goat
+4. Reader of the Previous Minutes
+5. Grand Balloter of the Light Bulb
+6. Past Master of "Not How We Did It"
+7. Still Waiting on the Illuminati Check
+8. Keeper of "It's a Secret"
+9. Grand Pancake Flipper
+10. Grand Inquisitor of Points In or Out
+11. Prince of the Spaghetti Dinner
+12. Knight of the Secret Handshake
+13. Chairman of World Domination (Tabled)
+14. Grand Washer of Breakfast Dishes
+15. Sublime Reheater of the Sausage
+16. Keeper of the Coffee Pot
+17. Bought the Ring on Amazon
+18. Exalted Asker of 2B1ASK1
+19. Grand Lizard Person, Retired
+20. Volunteered for Senior Deacon Again
+21. Knight of the Folding Chair
+22. Most Excellent Debater of Dues
+23. Guardian of the Thermostat
+24. Knight of the Square and Compass Bumper Sticker
+25. Knight of the Tiny Parade Car
+26. Prince of the Unfinished Proficiency
+27. Grand Treasurer of the Festive Board
+28. Certified National Treasure Expert
+29. Thrice Illustrious Latecomer
+30. Supreme Grand Green Bean
 31. Grand Steward of the Ice Machine
 32. Knight of the Name Tag
 33. Keeper of the Sacred Tupperware
-34. Grand Examiner of the Fine Print
-35. Prince of the Parking Ticket
-36. Most Patient Listener
-37. Knight of the Long Toast
-38. Grand Master of the Group Photo
-39. Keeper of the Lodge Wi-Fi Password
-40. Illustrious Finder of Reading Glasses
-41. Grand Marshal of the Buffet Line
-42. Knight of the Second Helping
-43. Sublime Guardian of the Good Pen
-44. Grand Herald of Announcements
-45. Most Venerable Early Bird
-46. Knight of the Raffle Ticket
-47. Grand Custodian of the Coffee Filters
-48. Exalted Keeper of the Spare Batteries
+34. Prince of the Parking Lot
+35. Knight of the Long Toast
+36. Grand Master of the Group Photo
+37. Illustrious Finder of Reading Glasses
+38. Most Venerable Early Bird
+39. Grand Marshal of the Buffet Line
+40. Knight of the Last Donut
+41. Grand Herald of Announcements
+42. Knight of the Raffle Ticket
+43. Grand Custodian of the Coffee Filters
+44. Exalted Keeper of the Spare Batteries
+45. Most Patient Listener to Past Masters
+46. Grand Archivist of Old Photos
+47. Grand Commander of Casseroles
+48. Knight of the Second Helping
 49. Prince of the Perfect Parallel Park
-50. Ultimate Grand Poobah Emeritus
+50. Ultimate Grand Green Bean Emeritus
 
 ## What you see on the Flipper
 
