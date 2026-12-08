@@ -17,7 +17,7 @@ import shutil
 import sys
 import zipfile
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -140,7 +140,8 @@ def logo_sprig(lean, phase):
 
 def anim_sprig():
     p = [logo_sprig(1.0, 0), logo_sprig(1.08, 1), logo_sprig(1.14, 0), logo_sprig(1.08, 1)]
-    return Anim("Acacia_Sprig", p, p[:2], frame_rate=2, bubble=(56, 48, "Ever green", "Left", "Top"))
+    return Anim("Acacia_Sprig", p, p[:2], frame_rate=2, bubble=(56, 48, "Ever green", "Left", "Top"),
+                weight=9)  # the main logo, shown about three times as often as the others
 
 
 def anim_approach():
@@ -314,109 +315,29 @@ def anims():
 
 
 # =================================================================== icons
+# Only the profile ("passport") screen and the level-up animation are themed. Every other
+# screen (RFID, NFC, Saved, Success, ...) keeps the stock Momentum icons.
 def stock(name):
     return A.from_png_1bit(STOCK / name)
 
 
-def keep_region(src, dst, box):
-    dst.paste(src.crop(box), box[:2])
-
-
-def emblem_icon(size_wh, cx, top, s, keep_from=None, keep_box=None):
-    img = new(*size_wh)
-    if keep_from:
-        keep_region(stock(keep_from), img, keep_box)
-    A.square_and_compasses(img, cx, top, s)
-    return img
-
-
-def icon_saved():
-    img = new(92, 58)
-    keep_region(stock("DolphinSaved_92x58.png"), img, (0, 24, 18, 41))
-    A.big_book(img, 62, 30, w=24, h=14)
-    A.square_and_compasses(img, 62, 1, 0.52, with_g=False)
-    d = ImageDraw.Draw(img)
-    for x in range(21, 34, 3):  # dotted line from the floppy to the book
-        d.point((x, 33), fill=INK)
-    d.line([(34, 31), (36, 33), (34, 35)], fill=INK)
-    return img
-
-
-def icon_success():
-    img = new(91, 55)
-    A.eye_in_triangle(img, 45, 32, 17, rays_phase=0)
-    return img
-
-
-def icon_done():
-    img = new(80, 58)
-    A.perfect_ashlar(img, 24, 28, s=26, k=10, top_dither=True)
-    for sx, sy in [(14, 12), (68, 8), (10, 44), (72, 46)]:
-        A.sparkle(img, sx, sy, 2)
-    return img
-
-
-def icon_wait():
-    img = new(59, 54)
-    A.hourglass(img, 29, 3, h=48, fill_t=0.45)
-    return img
-
-
-def icon_reading_success():
-    img = new(59, 63)
-    A.big_book(img, 29, 36, w=25, h=16)
-    d = ImageDraw.Draw(img)
-    for a in range(200, 341, 20):
-        aa = math.radians(a)
-        d.line([(29 + 12 * math.cos(aa), 34 + 12 * math.sin(aa)),
-                (29 + 26 * math.cos(aa), 34 + 26 * math.sin(aa))], fill=INK)
-    d.ellipse([17, 6, 41, 32], fill=CLR)
-    A.square_and_compasses(img, 29, 5, 0.48, with_g=False)
-    return img
-
-
-def icon_ibutton():
-    img = new(92, 55)
-    A.square_and_compasses(img, 26, 1, 0.98)
-    d = ImageDraw.Draw(img)
-    # a key with sparkles
-    d.ellipse([60, 14, 74, 28], outline=INK, width=2)
-    d.line([(72, 26), (86, 44)], fill=INK, width=2)
-    d.line([(80, 36), (76, 39)], fill=INK, width=2)
-    d.line([(84, 41), (80, 44)], fill=INK, width=2)
-    for sx, sy in [(56, 8), (84, 18), (62, 40)]:
-        A.sparkle(img, sx, sy, 2)
-    return img
-
-
-def icon_warning(flip=False):
-    img = new(45, 42)
-    d = ImageDraw.Draw(img)
-    pts = [(22, 2), (2, 39), (42, 39)]
-    d.polygon(pts, outline=INK)
-    d.polygon([(22, 7), (6, 36), (38, 36)], outline=INK)
-    d.rectangle([21, 16, 23, 28], fill=INK)
-    d.rectangle([21, 31, 23, 33], fill=INK)
-    return ImageOps.mirror(img) if flip else img
-
-
-def icon_cry():
-    img = new(49, 54)
-    A.eye_in_triangle(img, 24, 32, 21, closed_sad=True, tear=True)
-    return img
-
-
 def passport_face(mood):
+    """The acacia sprig as the Flipper's portrait, one per mood."""
     img = new(46, 49)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([0, 0, 45, 48], radius=4, fill=INK)
     d.rounded_rectangle([2, 2, 43, 46], radius=3, fill=CLR)
+    d.line([(8, 44), (38, 44)], fill=INK)
     if mood == "happy":
-        A.eye_in_triangle(img, 23, 28, 11, rays_phase=0, ray_scale=0.85)
+        A.acacia_sprig(img, (21, 44), 30, lean=1.0)
+        for sx, sy in [(9, 10), (37, 16), (35, 34)]:
+            A.sparkle(img, sx, sy, 1)
     elif mood == "okay":
-        A.eye_in_triangle(img, 23, 28, 15)
-    else:
-        A.eye_in_triangle(img, 23, 28, 15, closed_sad=True, tear=True)
+        A.acacia_sprig(img, (21, 44), 30, lean=1.0)
+    else:  # wilting: shorter, leaning hard, no blossoms, one falling leaf
+        A.acacia_sprig(img, (21, 44), 26, lean=2.2, flowers=False)
+        d.line([(33, 30), (35, 31)], fill=INK)
+        d.line([(30, 38), (32, 38)], fill=INK)
     return img
 
 
@@ -428,47 +349,34 @@ def passport_bg():
 
 
 def levelup_frames():
+    """Plays on every level-up: the sprig grows and blooms, then 'Raised a degree'."""
     frames = []
-    tops = [64, 46, 30, 16, 6, 6, 6, 6, 6, 6, 6]
-    for i, t in enumerate(tops):
+    grows = [0.15, 0.35, 0.55, 0.75, 0.95, 1, 1, 1, 1, 1, 1]
+    for i, g in enumerate(grows):
         img = new()
+        d = ImageDraw.Draw(img)
         if i >= 5:
-            d = ImageDraw.Draw(img)
             for k in range(18):
                 a = 2 * math.pi * (k + (i % 2) * 0.5) / 18
-                r0, r1 = 30, 70
-                d.line([(64 + r0 * math.cos(a), 28 + r0 * math.sin(a)),
-                        (64 + r1 * math.cos(a), 28 + r1 * math.sin(a))], fill=INK)
-            d.rectangle([4, 53, 123, 63], fill=CLR)
-        A.square_and_compasses(img, 64, t, 0.85)
+                d.line([(64 + 26 * math.cos(a), 26 + 26 * math.sin(a)),
+                        (64 + 70 * math.cos(a), 26 + 70 * math.sin(a))], fill=INK)
+            d.rectangle([4, 50, 123, 63], fill=CLR)
+            d.ellipse([46, 2, 82, 50], fill=CLR)
+        d.arc([44, 46, 84, 60], 180, 360, fill=INK)
+        A.acacia_sprig(img, (64, 49), 42, grow=g, lean=1.0, bloom_phase=i % 2)
         if i >= 6:
-            A.ctext(img, 64, 55, 'YOU HAVE BEEN RAISED')
+            A.ctext(img, 64, 55, 'RAISED A DEGREE')
         frames.append(img)
     return frames
 
 
 def icons():
-    """(folder, filename, image) for static icons; animated ones handled separately."""
+    """(folder, filename, image) for static icons; the level-up animation is handled separately."""
     return [
         ("Passport", "passport_128x64.png", passport_bg()),
         ("Passport", "passport_happy_46x49.png", passport_face("happy")),
         ("Passport", "passport_okay_46x49.png", passport_face("okay")),
         ("Passport", "passport_bad_46x49.png", passport_face("bad")),
-        ("RFID", "RFIDDolphinReceive_97x61.png",
-         emblem_icon((97, 61), 24, 6, 0.95, "RFIDDolphinReceive_97x61.png", (50, 0, 97, 24))),
-        ("RFID", "RFIDDolphinSend_97x61.png",
-         emblem_icon((97, 61), 24, 6, 0.95, "RFIDDolphinSend_97x61.png", (50, 0, 97, 24))),
-        ("NFC", "NFC_dolphin_emulation_51x64.png",
-         emblem_icon((51, 64), 21, 11, 0.9, "NFC_dolphin_emulation_51x64.png", (40, 0, 51, 11))),
-        ("iButton", "iButtonDolphinVerySuccess_92x55.png", icon_ibutton()),
-        ("Dolphin", "DolphinSaved_92x58.png", icon_saved()),
-        ("Dolphin", "DolphinSuccess_91x55.png", icon_success()),
-        ("Dolphin", "DolphinDone_80x58.png", icon_done()),
-        ("Dolphin", "DolphinWait_59x54.png", icon_wait()),
-        ("Dolphin", "DolphinReadingSuccess_59x63.png", icon_reading_success()),
-        ("Dolphin", "WarningDolphin_45x42.png", icon_warning()),
-        ("Dolphin", "WarningDolphinFlip_45x42.png", icon_warning(flip=True)),
-        ("Settings", "dolph_cry_49x54.png", icon_cry()),
     ]
 
 
