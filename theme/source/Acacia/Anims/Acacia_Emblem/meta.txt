@@ -1,0 +1,23 @@
+Filetype: Flipper Animation
+Version: 1
+
+Width: 128
+Height: 64
+Passive frames: 6
+Active frames: 2
+Frames order: 0 1 2 3 4 4 4 5
+Active cycles: 3
+Frame rate: 4
+Duration: 300
+Active cooldown: 7
+
+Bubble slots: 1
+
+Slot: 0
+X: 62
+Y: 44
+Text: So mote it be
+AlignH: Left
+AlignV: Top
+StartFrame: 6
+EndFrame: 11
