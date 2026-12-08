@@ -164,11 +164,17 @@ The "Mood: Happy" line goes away. The sprig portrait already shows mood by bloom
 The XP bar and XP numbers stay as they are.
 
 **Level-up.** After the existing level-up animation ("Raised a degree"), a short popup names the new
-degree, for example "You are now: Royal Arch Mason". On the first level-up past 3, the
-Choose your path screen appears instead.
+degree, for example "You are now: Royal Arch Mason". Right closes it, the same button that closes the
+level-up screen today. When a level-up reaches 4 or higher and no path is chosen yet, the
+Choose your path screen appears instead: Left picks York Rite, Right picks Scottish Rite, and then
+the popup names the new degree on that path.
 
-**Idle animations.** The animation manifest's `Max level` goes from 30 to 63, so the screensavers
-keep showing at every degree.
+**Idle animations.** Every asset pack written for Momentum, Acacia's included, lists its
+animations for levels 1–30. When Momentum picks an idle animation it skips the ones outside the
+current level, and if none are left it crashes. So Acacia picks animations as if the level were at
+most 30: every pack keeps working at every degree, and the theme pack's manifest stays at
+`Max level: 30`. (Changed during planning; this replaces raising `Max level` to 63, which would
+have left every other pack crashing above level 30.)
 
 ## Leveling speed
 
@@ -199,9 +205,14 @@ aren't ours.
 
 **Where things live (for the builder):**
 
-- Degree tables: a new `acacia_degrees.c`/`.h` in the dolphin service, holding the three tables
-  above plus `acacia_degree_name(level, path)` and `acacia_degree_number(level, path)`
-- Level count: extend `DOLPHIN_LEVELS` in `applications/services/dolphin/helpers/dolphin_state.c`
+- New files are kept whole under `firmware/overlay/` (same paths as in Momentum) and copied in;
+  `firmware/patches/` only holds changes to Momentum's existing files
+- Degree tables: a new `acacia_degrees.c`/`.h` in `applications/services/dolphin/helpers/`, holding
+  the three tables above plus `acacia_degree_name(level, path)` and
+  `acacia_degree_label(level, path, ...)` (the line-2 text). They use plain C only, so they are
+  tested on a normal computer in CI
+- Level count: `DOLPHIN_LEVELS` in `applications/services/dolphin/helpers/dolphin_state.c` takes its
+  62 thresholds from a new `acacia_levels.h` next to it
 - The chosen path: saved with Momentum's settings (`momentum_settings`), so it survives updates and
   doesn't change the dolphin state file format
 - Path setting: a new "Masonic path" option under Momentum Settings → Misc → Dolphin (Not chosen /
