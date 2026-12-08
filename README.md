@@ -92,6 +92,7 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 
 **Acacia Firmware**: a rebranded Momentum build with the theme built in and a Masonic degree system:
 
+- [x] 63 levels instead of Momentum's 30 (levels 1–30 need the same XP as on Momentum, so upgrading keeps your level)
 - [ ] Levels become degrees: Entered Apprentice, Fellowcraft, Master Mason
 - [ ] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction), and names the following degrees along that path
 - [ ] The 33° Inspector General Honorary, then joke degrees from 34° onward

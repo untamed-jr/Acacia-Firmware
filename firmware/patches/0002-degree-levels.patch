@@ -1,0 +1,47 @@
+diff --git a/applications/services/desktop/animations/animation_manager.c b/applications/services/desktop/animations/animation_manager.c
+index 53d33e8..6682265 100644
+--- a/applications/services/desktop/animations/animation_manager.c
++++ b/applications/services/desktop/animations/animation_manager.c
+@@ -355,6 +355,10 @@ View* animation_manager_get_animation_view(AnimationManager* animation_manager)
+     return view_stack_get_view(animation_manager->view_stack);
+ }
+ 
++// Asset pack manifests stop at level 30; without a clamp no animation is valid above it
++// and the picker divides by a whole_weight of 0.
++#define ACACIA_ANIM_LEVEL_CAP 30
++
+ static bool animation_manager_is_valid_idle_animation(
+     const StorageAnimationManifestInfo* info,
+     const DolphinStats* stats) {
+@@ -381,7 +385,8 @@ static bool animation_manager_is_valid_idle_animation(
+         if((stats->butthurt < info->min_butthurt) || (stats->butthurt > info->max_butthurt)) {
+             result = false;
+         }
+-        if((stats->level < info->min_level) || (stats->level > info->max_level)) {
++        uint8_t level = MIN(stats->level, ACACIA_ANIM_LEVEL_CAP);
++        if((level < info->min_level) || (level > info->max_level)) {
+             result = false;
+         }
+     }
+diff --git a/applications/services/dolphin/helpers/dolphin_state.c b/applications/services/dolphin/helpers/dolphin_state.c
+index 7893737..e0e4308 100644
+--- a/applications/services/dolphin/helpers/dolphin_state.c
++++ b/applications/services/dolphin/helpers/dolphin_state.c
+@@ -1,5 +1,6 @@
+ #include "dolphin_state.h"
+ #include "dolphin_state_filename.h"
++#include "acacia_levels.h"
+ 
+ #include <furi.h>
+ #include <furi_hal.h>
+@@ -12,9 +13,7 @@
+ #define DOLPHIN_STATE_HEADER_MAGIC   0xD0
+ #define DOLPHIN_STATE_HEADER_VERSION 0x01
+ 
+-const uint32_t DOLPHIN_LEVELS[] = {100,  200,  300,  450,  600,  750,  950,  1150, 1350, 1600,
+-                                   1850, 2100, 2400, 2700, 3000, 3350, 3700, 4050, 4450, 4850,
+-                                   5250, 5700, 6150, 6600, 7100, 7600, 8100, 8650, 9999};
++const uint32_t DOLPHIN_LEVELS[] = ACACIA_DOLPHIN_LEVELS;
+ const size_t DOLPHIN_LEVEL_COUNT = COUNT_OF(DOLPHIN_LEVELS);
+ 
+ DolphinState* dolphin_state_alloc(void) {
