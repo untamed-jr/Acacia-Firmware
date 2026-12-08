@@ -108,7 +108,7 @@ Acacia numbers its releases the way Momentum (`mntm-012`) and Unleashed (`unlshd
 To publish a release:
 
 1. Make sure `CHANGELOG.md` describes everything going out, and commit it to `main`.
-2. Tag the commit with the next number and push the tag:
+2. On GitHub, open **Actions → Release → Run workflow**, type the next number (for example `acacia-002`) and click **Run workflow**. If you work from a terminal, you can instead tag the commit and push the tag:
 
    ```bash
    git tag acacia-002
@@ -118,7 +118,7 @@ To publish a release:
    git push origin acacia-002
    ```
 
-3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, then publishes the GitHub Release with `acacia-002-asset-pack.zip` attached and `CHANGELOG.md` as the notes.
+3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, creates the tag if needed, then publishes the GitHub Release with `acacia-002-asset-pack.zip` attached and `CHANGELOG.md` as the notes.
 4. Clear `CHANGELOG.md` back to its four empty headings for the next release.
 
 ## Contributing
