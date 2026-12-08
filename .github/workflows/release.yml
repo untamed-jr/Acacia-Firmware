@@ -1,8 +1,12 @@
 name: Release
 
+# Releases are numbered like Momentum (mntm-012) and Unleashed (unlshd-097):
+# acacia-001, acacia-002, ... Pushing such a tag builds the theme pack and
+# publishes a GitHub Release whose notes are the contents of CHANGELOG.md.
+
 on:
   push:
-    tags: ["v*.*.*"]
+    tags: ["acacia-*"]
 
 permissions:
   contents: write
@@ -17,12 +21,10 @@ jobs:
           python-version: "3.12"
       - run: pip install Pillow heatshrink2
 
-      - name: Check the tag matches VERSION
+      - name: Check the tag is acacia-NNN
         run: |
-          tag="${GITHUB_REF_NAME#v}"
-          file="$(cat VERSION)"
-          if [ "$tag" != "$file" ]; then
-            echo "Tag v$tag does not match VERSION $file" >&2
+          if ! [[ "$GITHUB_REF_NAME" =~ ^acacia-[0-9]{3}$ ]]; then
+            echo "Release tags must look like acacia-001, got $GITHUB_REF_NAME" >&2
             exit 1
           fi
 
@@ -30,24 +32,13 @@ jobs:
         run: |
           python3 theme/tools/build_pack.py
           python3 theme/tools/check_pack.py
-          cp theme/dist/Acacia-asset-pack.zip "Acacia-asset-pack-${GITHUB_REF_NAME}.zip"
-
-      - name: Extract release notes from CHANGELOG.md
-        run: |
-          v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '
-            $0 ~ "^## \\[" v "\\]" {on=1; next}
-            on && /^## \[/ {exit}
-            on && /^\[.*\]: / {exit}
-            on {print}
-          ' CHANGELOG.md > notes.md
-          test -s notes.md
+          cp theme/dist/Acacia-asset-pack.zip "${GITHUB_REF_NAME}-asset-pack.zip"
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "Acacia-asset-pack-${GITHUB_REF_NAME}.zip" \
-            --title "Acacia ${GITHUB_REF_NAME}" \
-            --notes-file notes.md
+            "${GITHUB_REF_NAME}-asset-pack.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md

@@ -44,7 +44,7 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 ## Installation
 
 1. **Install Momentum** with the [web updater](https://momentum-fw.dev/update) if it isn't already on your Flipper. Files on your SD card, such as saved RFID cards, are kept. Copying them to your computer first is still a good idea.
-2. **Download** `Acacia-asset-pack-vX.Y.Z.zip` from the [latest release](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) and unzip it. You'll get a folder named `Acacia`.
+2. **Download** `acacia-NNN-asset-pack.zip` (for example `acacia-001-asset-pack.zip`) from the [latest release](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) and unzip it. You'll get a folder named `Acacia`.
 3. **Copy** the `Acacia` folder to `SD Card/asset_packs/` with qFlipper's file manager. Create `asset_packs` if it doesn't exist. The result should be `SD Card/asset_packs/Acacia/Anims` and `SD Card/asset_packs/Acacia/Icons`.
 4. **Select it** on the Flipper: **Momentum Settings → Interface → Graphics → Asset Pack → Acacia**. Back out, and the Flipper restarts with the new theme.
 
@@ -101,26 +101,29 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 
 ## Versioning and releases
 
-Acacia follows [Semantic Versioning](https://semver.org/). The current version is in [`VERSION`](VERSION), and every change is listed in [`CHANGELOG.md`](CHANGELOG.md).
+Acacia numbers its releases the way Momentum (`mntm-012`) and Unleashed (`unlshd-097`) do: **`acacia-001`, `acacia-002`, `acacia-003`**, and so on. Each release is a git tag with a matching [GitHub Release](https://github.com/untamed-jr/Acacia-Firmware/releases). Builds that don't come from a release tag are development builds.
 
-To cut a release:
+[`CHANGELOG.md`](CHANGELOG.md) always holds the notes for the **next** release, under `Added`, `Updated`, `Fixed` and `Removed`. Earlier notes live on the Releases page.
 
-1. Update `VERSION` and move the `Unreleased` notes in `CHANGELOG.md` under a new version heading.
-2. Commit to `main`, then tag and push the tag:
+To publish a release:
+
+1. Make sure `CHANGELOG.md` describes everything going out, and commit it to `main`.
+2. Tag the commit with the next number and push the tag:
 
    ```bash
-   git tag v0.2.0
+   git tag acacia-002
    ```
 
    ```bash
-   git push origin v0.2.0
+   git push origin acacia-002
    ```
 
-3. The [Release workflow](.github/workflows/release.yml) builds and verifies the pack, then publishes a GitHub Release with the zip attached and the changelog section as notes. It fails if the tag doesn't match `VERSION`.
+3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, then publishes the GitHub Release with `acacia-002-asset-pack.zip` attached and `CHANGELOG.md` as the notes.
+4. Clear `CHANGELOG.md` back to its four empty headings for the next release.
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py`, and add a line under `Unreleased` in the changelog.
+Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py`, and add a line to `CHANGELOG.md` under the right heading.
 
 ## License
 
