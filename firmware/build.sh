@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Build Acacia Firmware: Momentum (tag in firmware/MOMENTUM_REF) + firmware/overlay
+# + firmware/patches + the Acacia theme as an asset pack.
+#
+#   bash firmware/build.sh prepare           reset the Momentum tree and apply Acacia
+#   bash firmware/build.sh build             prepare, then ./fbt updater_package
+#   bash firmware/build.sh save-patch NAME   save uncommitted work-tree changes as the next patch
+#
+# ACACIA_VERSION names the build: acacia-NNN for releases, acacia-dev (default) otherwise.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fw="$root/firmware"
+work="$fw/work/momentum"
+dist="$fw/dist"
+repo_url="https://github.com/Next-Flip/Momentum-Firmware.git"
+ref="$(tr -d '[:space:]' < "$fw/MOMENTUM_REF")"
+version="${ACACIA_VERSION:-acacia-dev}"
+
+die() { echo "build.sh: $*" >&2; exit 1; }
+
+[[ "$version" =~ ^acacia-([0-9]{3}|dev)$ ]] \
+    || die "ACACIA_VERSION must be acacia-NNN or acacia-dev, got '$version'"
+
+prepare() {
+    if [ ! -d "$work/.git" ]; then
+        echo ">> cloning Momentum $ref"
+        mkdir -p "$(dirname "$work")"
+        git clone --depth 1 --branch "$ref" --recurse-submodules --shallow-submodules \
+            "$repo_url" "$work"
+    else
+        echo ">> resetting Momentum tree to $ref"
+        git -C "$work" checkout -q -f --detach "$ref"
+        git -C "$work" submodule update --init --recursive
+        # Back to the tag, but keep the fbt toolchain and build cache.
+        git -C "$work" clean -q -ffdx -e /toolchain -e /build
+    fi
+
+    echo ">> copying overlay"
+    cp -a "$fw/overlay/." "$work/"
+
+    local patch
+    for patch in "$fw"/patches/*.patch; do
+        [ -e "$patch" ] || continue
+        echo ">> applying $(basename "$patch")"
+        git -C "$work" apply --index "$patch" || die "patch failed to apply: $(basename "$patch")"
+    done
+
+    echo ">> building Acacia theme pack"
+    python3 "$root/theme/tools/build_pack.py" > /dev/null
+    rm -rf "$work/assets/packs/Acacia"
+    mkdir -p "$work/assets/packs"
+    cp -a "$root/theme/source/Acacia" "$work/assets/packs/Acacia"
+
+    git -C "$work" add -A
+    git -C "$work" -c user.name=acacia-build -c user.email=build@localhost \
+        commit -q -m "Acacia $version on Momentum $ref"
+    git -C "$work" tag -f "$version" > /dev/null
+    echo ">> prepared $version"
+}
+
+build() {
+    prepare
+    echo ">> ./fbt updater_package"
+    (cd "$work" && DIST_SUFFIX="$version" WORKFLOW_BRANCH_OR_TAG="$version" ./fbt updater_package)
+
+    local out="$work/dist/f7-C"
+    mkdir -p "$dist"
+    cp "$out/flipper-z-f7-update-$version.tgz" "$dist/"
+    rm -f "$dist/flipper-z-f7-update-$version.zip"
+    (cd "$out" && zip -qr "$dist/flipper-z-f7-update-$version.zip" "f7-update-$version")
+    echo ">> wrote $dist/flipper-z-f7-update-$version.{tgz,zip}"
+}
+
+save_patch() {
+    local name="${1:-}"
+    [ -n "$name" ] || die "usage: build.sh save-patch NAME"
+    [ -d "$work/.git" ] || die "no work tree; run prepare first"
+
+    local diff
+    diff="$(git -C "$work" diff HEAD)"
+    [ -n "$diff" ] || die "nothing to save: no changes in $work"
+
+    local last=0 patch num
+    for patch in "$fw"/patches/[0-9][0-9][0-9][0-9]-*.patch; do
+        [ -e "$patch" ] || continue
+        num=$((10#$(basename "$patch" | cut -c1-4)))
+        [ "$num" -gt "$last" ] && last=$num
+    done
+    mkdir -p "$fw/patches"
+    local file
+    file="$fw/patches/$(printf '%04d' $((last + 1)))-$name.patch"
+    printf '%s\n' "$diff" > "$file"
+    echo ">> wrote ${file#"$root"/}"
+}
+
+case "${1:-}" in
+    prepare) prepare ;;
+    build) build ;;
+    save-patch) save_patch "${2:-}" ;;
+    *) die "usage: build.sh prepare | build | save-patch NAME" ;;
+esac

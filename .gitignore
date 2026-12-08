@@ -4,3 +4,7 @@ __pycache__/
 # Build output (python3 theme/tools/build_pack.py). Released zips are attached to GitHub Releases.
 theme/dist/
 theme/source/
+
+# Firmware build (bash firmware/build.sh): Momentum checkout and update packages.
+firmware/work/
+firmware/dist/
