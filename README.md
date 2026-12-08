@@ -6,11 +6,11 @@
 
 **A Masonic theme for the Flipper Zero, built on Momentum firmware.**
 
-[![Latest release](https://img.shields.io/github/v/release/untamed-jr/DeFi-Flipper-Zero?label=release)](https://github.com/untamed-jr/DeFi-Flipper-Zero/releases/latest)
-[![CI](https://github.com/untamed-jr/DeFi-Flipper-Zero/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/DeFi-Flipper-Zero/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/untamed-jr/Acacia-Firmware?label=release)](https://github.com/untamed-jr/Acacia-Firmware/releases/latest)
+[![CI](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-[Download](https://github.com/untamed-jr/DeFi-Flipper-Zero/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
+[Download](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
 
 </div>
 
@@ -44,7 +44,7 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 ## Installation
 
 1. **Install Momentum** with the [web updater](https://momentum-fw.dev/update) if it isn't already on your Flipper. Files on your SD card, such as saved RFID cards, are kept. Copying them to your computer first is still a good idea.
-2. **Download** `Acacia-asset-pack-vX.Y.Z.zip` from the [latest release](https://github.com/untamed-jr/DeFi-Flipper-Zero/releases/latest) and unzip it. You'll get a folder named `Acacia`.
+2. **Download** `Acacia-asset-pack-vX.Y.Z.zip` from the [latest release](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) and unzip it. You'll get a folder named `Acacia`.
 3. **Copy** the `Acacia` folder to `SD Card/asset_packs/` with qFlipper's file manager. Create `asset_packs` if it doesn't exist. The result should be `SD Card/asset_packs/Acacia/Anims` and `SD Card/asset_packs/Acacia/Icons`.
 4. **Select it** on the Flipper: **Momentum Settings → Interface → Graphics → Asset Pack → Acacia**. Back out, and the Flipper restarts with the new theme.
 

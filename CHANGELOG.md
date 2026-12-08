@@ -22,5 +22,5 @@ First release: the Acacia theme pack for Momentum firmware.
   decodes every packed file to verify it.
 - Automated builds, and GitHub Releases with the pack attached as a zip.
 
-[Unreleased]: https://github.com/untamed-jr/DeFi-Flipper-Zero/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/untamed-jr/DeFi-Flipper-Zero/releases/tag/v0.1.0
+[Unreleased]: https://github.com/untamed-jr/Acacia-Firmware/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/untamed-jr/Acacia-Firmware/releases/tag/v0.1.0
