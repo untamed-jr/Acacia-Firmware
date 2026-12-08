@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Build output (python3 theme/tools/build_pack.py). Released zips are attached to GitHub Releases.
+theme/dist/
+theme/source/
