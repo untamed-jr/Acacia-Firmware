@@ -1,0 +1,112 @@
+diff --git a/applications/settings/dolphin_passport/mock_imports/mock_dolphin_state.c b/applications/settings/dolphin_passport/mock_imports/mock_dolphin_state.c
+index 732ccc1..038b8b4 100644
+--- a/applications/settings/dolphin_passport/mock_imports/mock_dolphin_state.c
++++ b/applications/settings/dolphin_passport/mock_imports/mock_dolphin_state.c
+@@ -5,3 +5,6 @@
+ 
+ // DOLPHIN_LEVELS, DOLPHIN_LEVEL_COUNT, dolphin_state_xp_to_levelup(), dolphin_state_xp_above_last_levelup()
+ #include <applications/services/dolphin/helpers/dolphin_state.c>
++
++// acacia_degree_name(), acacia_degree_label()
++#include <applications/services/dolphin/helpers/acacia_degrees.c>
+diff --git a/applications/settings/dolphin_passport/passport.c b/applications/settings/dolphin_passport/passport.c
+index ac1a394..cd89bf6 100644
+--- a/applications/settings/dolphin_passport/passport.c
++++ b/applications/settings/dolphin_passport/passport.c
+@@ -2,8 +2,10 @@
+ #include <furi_hal_version.h>
+ 
+ #include <gui/gui.h>
++#include <gui/elements.h>
+ #include <dolphin/dolphin.h>
+ #include <dolphin/helpers/dolphin_state.h>
++#include <dolphin/helpers/acacia_degrees.h>
+ 
+ #include <assets_icons.h>
+ 
+@@ -14,8 +16,17 @@ typedef struct {
+     DolphinStats* stats;
+     ViewPort* view_port;
+     bool progress_total;
++    FuriTimer* scroll_timer;
++    FuriString* name;
++    size_t scroll;
+ } PassportContext;
+ 
++static void scroll_timer_callback(void* _ctx) {
++    PassportContext* ctx = _ctx;
++    ctx->scroll++;
++    view_port_update(ctx->view_port);
++}
++
+ static void input_callback(InputEvent* input, void* _ctx) {
+     PassportContext* ctx = _ctx;
+ 
+@@ -33,20 +44,16 @@ static void render_callback(Canvas* canvas, void* _ctx) {
+     PassportContext* ctx = _ctx;
+     DolphinStats* stats = ctx->stats;
+ 
+-    char level_str[12];
++    char label[16];
+     char xp_str[12];
+-    const char* mood_str = NULL;
+     const Icon* portrait = NULL;
+ 
+     if(stats->butthurt <= 4) {
+         portrait = &I_passport_happy_46x49;
+-        mood_str = "Mood: Happy";
+     } else if(stats->butthurt <= 9) {
+         portrait = &I_passport_okay_46x49;
+-        mood_str = "Mood: Okay";
+     } else {
+         portrait = &I_passport_bad_46x49;
+-        mood_str = "Mood: Angry";
+     }
+ 
+     uint32_t xp_progress = 0;
+@@ -77,10 +84,16 @@ static void render_callback(Canvas* canvas, void* _ctx) {
+     canvas_draw_icon(canvas, 11, 2, portrait);
+ 
+     const char* my_name = furi_hal_version_get_name_ptr();
+-    snprintf(level_str, sizeof(level_str), "Level: %hu", stats->level);
+     canvas_draw_str(canvas, 59, 10, my_name ? my_name : "Unknown");
+-    canvas_draw_str(canvas, 59, 22, mood_str);
+-    canvas_draw_str(canvas, 59, 34, level_str);
++
++    // Degree number, then a drawn degree mark (the fonts have no degree glyph)
++    bool mark = acacia_degree_label(
++        stats->level, (AcaciaPath)momentum_settings.acacia_path, label, sizeof(label));
++    canvas_draw_str(canvas, 59, 22, label);
++    if(mark) canvas_draw_circle(canvas, 59 + canvas_string_width(canvas, label) + 2, 16, 1);
++
++    // Degree name, scrolling when it is wider than the card
++    elements_scrollable_text_line(canvas, 59, 34, 64, ctx->name, ctx->scroll, false);
+ 
+     if(stats->level == DOLPHIN_LEVEL_COUNT + 1) {
+         snprintf(xp_str, sizeof(xp_str), "Max Level!");
+@@ -108,15 +121,25 @@ int32_t passport_app(void* p) {
+     ctx->view_port = view_port;
+     ctx->semaphore = semaphore;
+     ctx->progress_total = false;
++    ctx->scroll = 0;
++    ctx->name = furi_string_alloc_set(
++        acacia_degree_name(stats.level, (AcaciaPath)momentum_settings.acacia_path));
++    ctx->scroll_timer = furi_timer_alloc(scroll_timer_callback, FuriTimerTypePeriodic, ctx);
+     furi_record_close(RECORD_DOLPHIN);
+     view_port_draw_callback_set(view_port, render_callback, ctx);
+     view_port_input_callback_set(view_port, input_callback, ctx);
+     Gui* gui = furi_record_open(RECORD_GUI);
+     gui_add_view_port(gui, view_port, GuiLayerFullscreen);
+     view_port_update(view_port);
++    furi_timer_start(ctx->scroll_timer, furi_ms_to_ticks(500));
+ 
+     furi_check(furi_semaphore_acquire(semaphore, FuriWaitForever) == FuriStatusOk);
+ 
++    // Stop the timer first: its callback updates the view port freed below
++    furi_timer_stop(ctx->scroll_timer);
++    furi_timer_free(ctx->scroll_timer);
++    furi_string_free(ctx->name);
++
+     gui_remove_view_port(gui, view_port);
+     view_port_free(view_port);
+     furi_record_close(RECORD_GUI);

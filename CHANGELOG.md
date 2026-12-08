@@ -1,5 +1,7 @@
 ### Added:
 - Acacia Firmware (in progress): Momentum `mntm-012` with the Acacia theme built in, built by `firmware/build.sh`
+- Masonic degrees instead of dolphin levels: Entered Apprentice, Fellowcraft and Master Mason, then York Rite or Scottish Rite degrees, then joke degrees up to 63° (such as "Keeper of the Canned Green Beans")
+- Profile screen shows the degree number (for example `3°`, or `York 7` for York Rite degrees, which have no number) and the degree name, which scrolls when it is too long
 - **Masonic Path** setting under Momentum Settings → Misc → Dolphin: Not chosen, York Rite or Scottish Rite
 - 63 levels instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so upgrading keeps your level; level 63 needs 68,541 XP
 
@@ -10,4 +12,4 @@
 - Idle animations keep playing above level 30 (asset packs only list animations up to level 30)
 
 ### Removed:
-- Nothing yet
+- The mood line on the profile screen (the portrait still shows the mood)
