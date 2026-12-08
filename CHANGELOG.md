@@ -1,5 +1,6 @@
 ### Added:
-- Acacia Firmware (in progress): Momentum `mntm-012` with the Acacia theme built in, built by `firmware/build.sh`
+- **Acacia Firmware**: Momentum `mntm-012` with the Acacia theme built in. Each release has `flipper-z-f7-update-acacia-NNN.tgz` (for qFlipper's Install from file) and `.zip` (for an SD-card update) next to the asset pack
+- Firmware builds and host unit tests on every push, and a device checklist in `docs/firmware-device-check.md`
 - Masonic degrees instead of dolphin levels: Entered Apprentice, Fellowcraft and Master Mason, then York Rite or Scottish Rite degrees, then joke degrees up to 63° (such as "Keeper of the Canned Green Beans")
 - Profile screen shows the degree number (for example `3°`, or `York 7` for York Rite degrees, which have no number) and the degree name, which scrolls when it is too long
 - After each level-up animation, a card names your new degree ("You are now: Mark Master")

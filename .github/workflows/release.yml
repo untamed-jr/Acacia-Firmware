@@ -8,8 +8,10 @@ name: Release
 #     The workflow creates the tag on the current main.
 #   - From a terminal: git tag acacia-002 && git push origin acacia-002
 #
-# Either way it builds and verifies the theme pack and publishes a GitHub Release
-# whose notes are the contents of CHANGELOG.md.
+# Either way it builds and verifies the theme pack, builds Acacia Firmware named after
+# the tag, and publishes a GitHub Release with the theme pack zip and the firmware
+# update package (.tgz for qFlipper and the web updater, and .zip), whose notes are
+# the contents of CHANGELOG.md.
 
 on:
   push:
@@ -28,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      FBT_TOOLCHAIN_PATH: ${{ github.workspace }}/.fbt-toolchain
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,12 +51,24 @@ jobs:
           python3 theme/tools/check_pack.py
           cp theme/dist/Acacia-asset-pack.zip "${TAG}-asset-pack.zip"
 
+      - uses: actions/cache@v4
+        with:
+          path: .fbt-toolchain
+          key: fbt-toolchain-${{ hashFiles('firmware/MOMENTUM_REF') }}
+
+      - name: Build Acacia Firmware
+        run: |
+          bash firmware/tests/run.sh
+          ACACIA_VERSION="$TAG" bash firmware/build.sh build
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$TAG" \
             "${TAG}-asset-pack.zip" \
+            "firmware/dist/flipper-z-f7-update-${TAG}.tgz" \
+            "firmware/dist/flipper-z-f7-update-${TAG}.zip" \
             --target "$GITHUB_SHA" \
             --title "$TAG" \
             --notes-file CHANGELOG.md

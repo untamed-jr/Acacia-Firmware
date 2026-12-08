@@ -8,3 +8,4 @@ theme/source/
 # Firmware build (bash firmware/build.sh): Momentum checkout and update packages.
 firmware/work/
 firmware/dist/
+.fbt-toolchain/

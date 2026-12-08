@@ -4,7 +4,7 @@
 
 # Acacia
 
-**A Masonic theme for the Flipper Zero, built on Momentum firmware.**
+**A Masonic firmware and theme for the Flipper Zero, built on Momentum.**
 
 [![Latest release](https://img.shields.io/github/v/release/untamed-jr/Acacia-Firmware?label=release)](https://github.com/untamed-jr/Acacia-Firmware/releases/latest)
 [![CI](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml)
@@ -16,7 +16,10 @@
 
 ---
 
-Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensavers, a themed profile screen and a level-up animation. It ships as an **asset pack** for [Momentum firmware](https://github.com/Next-Flip/Momentum-Firmware), so you install it by copying a folder to the SD card. Nothing is flashed, and you can switch back at any time.
+Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensavers, a themed profile screen and a level-up animation. It comes two ways:
+
+- **Acacia Firmware**: [Momentum firmware](https://github.com/Next-Flip/Momentum-Firmware) with the theme built in, and Masonic degrees instead of dolphin levels. You flash it like any firmware update.
+- **Asset pack only**: the theme for an existing Momentum install. You copy a folder to the SD card, nothing is flashed, and you can switch back at any time.
 
 ## Features
 
@@ -25,6 +28,21 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 - **Profile screen** labelled ACACIA, with an acacia-sprig portrait that blooms or wilts with your Flipper's mood
 - **Level-up animation:** the sprig grows and blooms, with "Raised a degree"
 - **Stock pictures everywhere else.** The RFID, NFC, Sub-GHz and other working screens are unchanged.
+- **Masonic degrees** (Acacia Firmware only): the profile screen shows your degree instead of a level, each level-up names the degree you were raised to, and after the 3rd degree you choose the York Rite or the Scottish Rite
+
+## Degrees (Acacia Firmware)
+
+Levels become degrees, and there are 63 of them instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so upgrading keeps your level.
+
+| Levels | Degree |
+|---|---|
+| 1–3 | Entered Apprentice, Fellowcraft, Master Mason |
+| 4–13, York Rite | Mark Master, Past Master, Most Excellent Master, Royal Arch Mason, Royal Master, Select Master, Super Excellent Master, Order of the Red Cross, Order of Malta, Order of the Temple |
+| 4–32, Scottish Rite | 4° Secret Master through 32° Master of the Royal Secret (Southern Jurisdiction) |
+| 33, Scottish Rite | 33° Super Secret, Invite Only |
+| The rest, up to 63 | Joke degrees from Masonic running jokes, starting with Keeper of the Canned Green Beans |
+
+The first time your Flipper reaches level 4, the level-up shows **Choose your path**: press **Left** for York Rite or **Right** for Scottish Rite. You can change it later under **Momentum Settings → Misc → Dolphin → Masonic Path**. The full lists are in the [design notes](docs/design/degrees-and-firmware.md).
 
 ## Screenshots
 
@@ -38,10 +56,20 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 ## Requirements
 
 - A Flipper Zero with an SD card
-- [Momentum firmware](https://momentum-fw.dev/update). Asset packs are a Momentum feature and don't work on the official firmware.
 - [qFlipper](https://flipperzero.one/update), or a way to copy files to the SD card
+- For the asset pack only: [Momentum firmware](https://momentum-fw.dev/update). Asset packs are a Momentum feature and don't work on the official firmware.
 
 ## Installation
+
+### Acacia Firmware
+
+1. **Download** `flipper-z-f7-update-acacia-NNN.tgz` (for example `flipper-z-f7-update-acacia-002.tgz`) from the [latest release](https://github.com/untamed-jr/Acacia-Firmware/releases/latest).
+2. **Flash it** with qFlipper: connect the Flipper, click **Install from file** and pick the `.tgz`. Without qFlipper, download the `.zip` instead, unzip it into `SD Card/update/`, then on the Flipper open **Archive → Browser → update → f7-update-acacia-NNN → update** and choose **Run in App**. Files on your SD card, such as saved RFID cards, are kept. Copying them to your computer first is still a good idea.
+3. **Coming from Momentum?** Your XP, level and settings carry over, including the asset pack you picked. To switch to the Acacia theme, choose **Momentum Settings → Interface → Graphics → Asset Pack → Acacia**. On a fresh install Acacia is already selected.
+
+To update, flash the newer release the same way. To go back to Momentum, flash Momentum with its [web updater](https://momentum-fw.dev/update).
+
+### Asset pack only
 
 1. **Install Momentum** with the [web updater](https://momentum-fw.dev/update) if it isn't already on your Flipper. Files on your SD card, such as saved RFID cards, are kept. Copying them to your computer first is still a good idea.
 2. **Download** `acacia-NNN-asset-pack.zip` (for example `acacia-001-asset-pack.zip`) from the [latest release](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) and unzip it. You'll get a folder named `Acacia`.
@@ -57,6 +85,24 @@ Delete `SD Card/asset_packs/Acacia`, then repeat steps 2–4 with the new releas
 Pick the default pack under **Momentum Settings → Interface → Graphics → Asset Pack**, then delete the `Acacia` folder.
 
 ## Building from source
+
+### Firmware
+
+You need Linux or macOS with git, Python 3 (with `Pillow` and `heatshrink2`) and `zip`. The first build downloads Momentum and its toolchain, which takes a while.
+
+```bash
+bash firmware/build.sh build
+```
+
+The update package lands in `firmware/dist/` as `flipper-z-f7-update-acacia-dev.tgz` and `.zip`. Set `ACACIA_VERSION=acacia-NNN` to name a release build. The degree tables have host unit tests:
+
+```bash
+bash firmware/tests/run.sh
+```
+
+To change Momentum code, run `bash firmware/build.sh prepare`, edit files in `firmware/work/momentum/`, then save the change as the next patch with `bash firmware/build.sh save-patch <name>`. New files go under `firmware/overlay/` at the same path they have in Momentum.
+
+### Theme pack
 
 You need Python 3.10 or newer.
 
@@ -82,6 +128,12 @@ theme/tools/build_pack.py     Builds the pack: frames, meta.txt, manifest.txt, p
 theme/tools/check_pack.py     Verifies a packed pack
 theme/tools/asset_packer.py   Momentum's asset packer, vendored unchanged
 theme/tools/stock/            Stock Momentum profile-screen frame the Acacia version is based on
+firmware/MOMENTUM_REF         The Momentum release Acacia Firmware is built on
+firmware/build.sh             Fetches Momentum, applies Acacia's files and patches, builds the update package
+firmware/overlay/             Acacia's own firmware files (degree tables), at their Momentum paths
+firmware/patches/             Acacia's changes to Momentum files, one patch per feature
+firmware/tests/               Host unit tests for the degree tables
+docs/firmware-device-check.md Checklist to run on a Flipper after flashing a new build
 docs/preview/                 Images and GIFs used in this README
 .github/workflows/            CI build and the release pipeline
 ```
@@ -101,7 +153,7 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 - [x] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction)
 - [x] Degree name with each level-up
 - [ ] Extra apps from Unleashed and RogueMaster
-- [ ] Firmware releases (`.tgz` for qFlipper and the web updater) next to the theme pack
+- [x] Firmware releases (`.tgz` for qFlipper and the web updater) next to the theme pack
 
 ## Versioning and releases
 
@@ -122,12 +174,12 @@ To publish a release:
    git push origin acacia-002
    ```
 
-3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, creates the tag if needed, then publishes the GitHub Release with `acacia-002-asset-pack.zip` attached and `CHANGELOG.md` as the notes.
+3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, runs the firmware tests, builds Acacia Firmware named `acacia-002`, creates the tag if needed, then publishes the GitHub Release with `acacia-002-asset-pack.zip`, `flipper-z-f7-update-acacia-002.tgz` and `flipper-z-f7-update-acacia-002.zip` attached and `CHANGELOG.md` as the notes.
 4. Clear `CHANGELOG.md` back to its four empty headings for the next release.
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py`, and add a line to `CHANGELOG.md` under the right heading.
+Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading.
 
 ## License
 
