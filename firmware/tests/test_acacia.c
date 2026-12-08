@@ -38,6 +38,20 @@ static const unsigned long momentum[] = {100,  200,  300,  450,  600,  750,  950
                                          1850, 2100, 2400, 2700, 3000, 3350, 3700, 4050, 4450, 4850,
                                          5250, 5700, 6150, 6600, 7100, 7600, 8100, 8650, 9999};
 
+// Fake font for the wrap tests: every character is 6 pixels wide.
+static size_t width6(void* ctx, const char* text) {
+    (void)ctx;
+    return strlen(text) * 6;
+}
+
+#define WRAP(input, max_width, expected) \
+    do { \
+        char buf_[64]; \
+        strcpy(buf_, (input)); \
+        acacia_wrap_words(buf_, width6, NULL, (max_width)); \
+        STR(buf_, (expected)); \
+    } while(0)
+
 int main(void) {
     CHECK(AcaciaPathCount == 3);
     STR(acacia_degree_name(1, AcaciaPathNone), "Entered Apprentice");
@@ -96,6 +110,16 @@ int main(void) {
             }
         }
     }
+
+    // word wrap: break at the last space that fits, never inside a word
+    WRAP("", 60, "");
+    WRAP("Short", 60, "Short");
+    WRAP("Knight of the Square", 60, "Knight of\nthe Square");
+    WRAP("Knight of the Square and Compass Bumper Sticker", 60,
+         "Knight of\nthe Square\nand\nCompass\nBumper\nSticker");
+    WRAP("Supercalifragilistic word", 60, "Supercalifragilistic\nword");
+    WRAP("Knight of the Square and Compass Bumper Sticker", 120,
+         "Knight of the Square\nand Compass Bumper\nSticker");
 
     // thresholds
     static const uint32_t levels[] = ACACIA_DOLPHIN_LEVELS;

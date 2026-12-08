@@ -5,19 +5,23 @@ check says what to do and what you should see. Levels and XP are set under **Mom
 Misc → Dolphin**:
 
 - **Dolphin Level** jumps straight to a level, without a level-up.
-- **Dolphin XP** sets an exact XP value. A value that lands exactly on a threshold makes the next
-  level-up pending, so the desktop shows the new-mail animation. Press **Right** on it to play the
-  level-up.
+- **Dolphin XP** changes XP by 1 per press (OK opens a number pad for an exact value). XP that lands
+  exactly on a threshold makes the next level-up pending, so the desktop shows the new-mail
+  animation; press **Right** on it to play the level-up. The quick recipe for a pending level-up:
+  set **Dolphin Level** to the level you want the level-up to reach, then press **Left** once on
+  **Dolphin XP**. That drops XP onto the threshold one level below.
 - **Masonic Path** picks Not chosen, York Rite or Scottish Rite.
 
 XP thresholds used below: 300 (level 3 → 4), 1,350 (level 9 → 10).
 
 1. **Version.** Open **Settings → About** and page to the firmware screen. It shows `acacia-dev`
    for a CI build, or the release name, such as `acacia-002`.
-2. **Default pack.** On a fresh install (no `.momentum_settings.txt` in internal storage before flashing), the
-   idle animations are Acacia's (the acacia sprig, the temple, the beehive) and **Momentum
+2. **Default pack.** On a fresh install (an SD card with no `.int/.momentum_settings.txt` on it),
+   the idle animations are Acacia's (the acacia sprig, the temple, the beehive) and **Momentum
    Settings → Interface → Graphics → Asset Pack** shows Acacia. On an upgrade from Momentum, the
-   pack you had picked is still selected.
+   pack you had picked is still selected, including **Default**.
+   - Pick **Default** under Asset Pack and restart the Flipper: Default is still selected and the
+     stock dolphin animations play. Pick Acacia again afterwards.
 3. **Blue Lodge.** Set **Dolphin Level** to 3, then open **Settings → Passport**. Line 2 reads `3`
    followed by a small drawn degree circle, and line 3 reads "Master Mason". The mood line is gone,
    and the portrait still changes with mood.
@@ -35,7 +39,9 @@ XP thresholds used below: 300 (level 3 → 4), 1,350 (level 9 → 10).
 6. **Long names.** Set **Masonic Path** to York Rite and **Dolphin Level** to 37. Passport line 3
    scrolls "Knight of the Square and Compass Bumper Sticker" without cutting it off. Then set
    **Dolphin XP** to 1,350 on York Rite and play the level-up: the card reads "You are now:" and
-   "Super Excellent Master", wrapped inside the card.
+   "Super Excellent Master". Then set **Dolphin Level** to 37, press **Left** once on **Dolphin XP**
+   (20,142) and play the level-up: the card shows "Knight of the Square and Compass Bumper
+   Sticker" on lines that break between words, never inside one.
 7. **York label.** With York Rite and **Dolphin Level** 7, Passport line 2 reads `York 7` with no
    circle, and line 3 reads "Royal Arch Mason".
 8. **Idle animations above level 30.** Select the stock **Momentum** pack under Asset Pack, set
@@ -43,7 +49,8 @@ XP thresholds used below: 300 (level 3 → 4), 1,350 (level 9 → 10).
    changing, and the Flipper does not crash or reboot. Switch back to Acacia afterwards.
 9. **Max level.** Set **Dolphin Level** to 63. Passport shows "Max Level!" under the degree name
    ("Ultimate Grand Green Bean Emeritus" on York Rite, "Supreme Grand Green Bean" on Scottish Rite).
-10. **Old settings file.** In qFlipper's file manager, copy `Internal storage/.momentum_settings.txt`
-    to your computer, delete its `acacia_path` line, copy it back and restart the Flipper. **Masonic Path** shows Not chosen and
-    nothing else changed. Put `acacia_path: 7` in the file instead and restart: it loads as
+10. **Old settings file.** The settings live on the SD card at `SD Card/.int/.momentum_settings.txt`
+    (the Flipper's `/int` storage is redirected there). Copy it to your computer with qFlipper,
+    delete its `acacia_path` line, copy it back and restart the Flipper. **Masonic Path** shows Not
+    chosen and nothing else changed. Put `acacia_path: 7` in the file instead and restart: it loads as
     Scottish Rite (values are clamped to 0–2), and Passport shows a sensible degree.

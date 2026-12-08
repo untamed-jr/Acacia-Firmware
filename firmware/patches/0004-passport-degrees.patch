@@ -10,7 +10,7 @@ index 732ccc1..038b8b4 100644
 +// acacia_degree_name(), acacia_degree_label()
 +#include <applications/services/dolphin/helpers/acacia_degrees.c>
 diff --git a/applications/settings/dolphin_passport/passport.c b/applications/settings/dolphin_passport/passport.c
-index ac1a394..cd89bf6 100644
+index ac1a394..a049e98 100644
 --- a/applications/settings/dolphin_passport/passport.c
 +++ b/applications/settings/dolphin_passport/passport.c
 @@ -2,8 +2,10 @@
@@ -84,7 +84,7 @@ index ac1a394..cd89bf6 100644
  
      if(stats->level == DOLPHIN_LEVEL_COUNT + 1) {
          snprintf(xp_str, sizeof(xp_str), "Max Level!");
-@@ -108,15 +121,25 @@ int32_t passport_app(void* p) {
+@@ -108,19 +121,30 @@ int32_t passport_app(void* p) {
      ctx->view_port = view_port;
      ctx->semaphore = semaphore;
      ctx->progress_total = false;
@@ -105,8 +105,13 @@ index ac1a394..cd89bf6 100644
 +    // Stop the timer first: its callback updates the view port freed below
 +    furi_timer_stop(ctx->scroll_timer);
 +    furi_timer_free(ctx->scroll_timer);
-+    furi_string_free(ctx->name);
 +
      gui_remove_view_port(gui, view_port);
      view_port_free(view_port);
      furi_record_close(RECORD_GUI);
+     furi_semaphore_free(semaphore);
++    // Only now: the render callback reads the name until the view port is gone
++    furi_string_free(ctx->name);
+     free(ctx);
+ 
+     return 0;

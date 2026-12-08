@@ -6,7 +6,7 @@
 - After each level-up animation, a card names your new degree ("You are now: Mark Master")
 - The first time you reach level 4, a **Choose your path** card appears: press Left for York Rite or Right for Scottish Rite. OK, Back, Up and Down leave it waiting until you pick
 - **Masonic Path** setting under Momentum Settings → Misc → Dolphin: Not chosen, York Rite or Scottish Rite
-- 63 levels instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so upgrading keeps your level; level 63 needs 68,541 XP
+- 63 levels instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so a Flipper below level 30 keeps its level; one already at level 30 may start higher, because Momentum keeps counting XP past its top level. Level 63 needs 68,541 XP
 
 ### Updated:
 - Acacia is the default asset pack on a fresh firmware install. A pack you already picked is kept

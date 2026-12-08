@@ -180,3 +180,28 @@ bool acacia_degree_label(uint8_t level, AcaciaPath path, char* out, size_t out_s
     }
     return mark;
 }
+
+void acacia_wrap_words(char* text, AcaciaWidthFn width, void* context, size_t max_width) {
+    char* line = text;
+    char* last_space = NULL;
+
+    for(char* p = text;; p++) {
+        if(*p != ' ' && *p != '\0') continue;
+
+        char end = *p;
+        *p = '\0';
+        bool fits = width(context, line) <= max_width;
+        *p = end;
+
+        if(!fits && last_space) {
+            // Break at the previous space and measure the new line from its start
+            *last_space = '\n';
+            line = last_space + 1;
+            last_space = NULL;
+            p = line - 1;
+            continue;
+        }
+        if(end == '\0') break;
+        last_space = p;
+    }
+}

@@ -10,7 +10,7 @@ name: Release
 #
 # Either way it builds and verifies the theme pack, builds Acacia Firmware named after
 # the tag, and publishes a GitHub Release with the theme pack zip and the firmware
-# update package (.tgz for qFlipper and the web updater, and .zip), whose notes are
+# update package (.tgz for qFlipper, and .zip for an SD-card update), whose notes are
 # the contents of CHANGELOG.md.
 
 on:

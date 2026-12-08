@@ -68,18 +68,19 @@ index 6682265..8fd6d46 100644
          furi_record_close(RECORD_DOLPHIN);
      } else if(animation_manager->levelup_active) {
 diff --git a/applications/services/desktop/animations/views/one_shot_animation_view.c b/applications/services/desktop/animations/views/one_shot_animation_view.c
-index 66ee7f8..d7bb80a 100644
+index 66ee7f8..becee47 100644
 --- a/applications/services/desktop/animations/views/one_shot_animation_view.c
 +++ b/applications/services/desktop/animations/views/one_shot_animation_view.c
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  #include "one_shot_animation_view.h"
  #include <furi.h>
  #include <gui/canvas.h>
 +#include <gui/elements.h>
++#include <dolphin/helpers/acacia_degrees.h>
  #include <gui/view.h>
  #include <gui/icon_i.h>
  #include <stdint.h>
-@@ -15,14 +16,37 @@ struct OneShotView {
+@@ -15,14 +17,45 @@ struct OneShotView {
      FuriTimer* update_timer;
      OneShotInteractCallback interact_callback;
      void* interact_callback_context;
@@ -96,6 +97,10 @@ index 66ee7f8..d7bb80a 100644
 +    bool choice;
  } OneShotViewModel;
  
++static size_t one_shot_view_text_width(void* context, const char* text) {
++    return canvas_string_width(context, text);
++}
++
 +static void one_shot_view_draw_card(Canvas* canvas, OneShotViewModel* model) {
 +    canvas_set_color(canvas, ColorWhite);
 +    canvas_draw_box(canvas, 0, 0, canvas_width(canvas), canvas_height(canvas));
@@ -106,7 +111,11 @@ index 66ee7f8..d7bb80a 100644
 +
 +    canvas_set_font(canvas, FontSecondary);
 +    if(model->text) {
-+        elements_text_box(canvas, 4, 18, 120, 34, AlignCenter, AlignCenter, model->text, false);
++        // elements_text_box breaks inside words, so break between them first
++        char text[ACACIA_NAME_MAX_LEN + 1];
++        strlcpy(text, model->text, sizeof(text));
++        acacia_wrap_words(text, one_shot_view_text_width, canvas, 120);
++        elements_text_box(canvas, 4, 18, 120, 34, AlignCenter, AlignCenter, text, false);
 +    }
 +    if(model->choice) {
 +        elements_button_left(canvas, "York");
@@ -117,7 +126,7 @@ index 66ee7f8..d7bb80a 100644
  static void one_shot_view_update_timer_callback(void* context) {
      OneShotView* view = context;
  
-@@ -41,6 +65,10 @@ static void one_shot_view_draw(Canvas* canvas, void* model_) {
+@@ -41,6 +74,10 @@ static void one_shot_view_draw(Canvas* canvas, void* model_) {
      furi_assert(model_);
  
      OneShotViewModel* model = model_;
@@ -128,7 +137,7 @@ index 66ee7f8..d7bb80a 100644
      furi_check(model->index < model->icon->frame_count);
      uint8_t y_offset = canvas_height(canvas) - model->icon->height;
      canvas_draw_bitmap(
-@@ -61,8 +89,17 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
+@@ -61,8 +98,17 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
  
      OneShotViewModel* model = view_get_model(view->view);
      consumed = model->block_input;
@@ -146,7 +155,7 @@ index 66ee7f8..d7bb80a 100644
      if(!consumed) {
          if(event->key == InputKeyRight) {
              /* Right button reserved for animation activation, so consume */
-@@ -81,6 +118,8 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
+@@ -81,6 +127,8 @@ static bool one_shot_view_input(InputEvent* event, void* context) {
  OneShotView* one_shot_view_alloc(void) {
      OneShotView* view = malloc(sizeof(OneShotView));
      view->view = view_alloc();
@@ -155,7 +164,7 @@ index 66ee7f8..d7bb80a 100644
      view->update_timer =
          furi_timer_alloc(one_shot_view_update_timer_callback, FuriTimerTypePeriodic, view);
  
-@@ -120,6 +159,9 @@ void one_shot_view_start_animation(OneShotView* view, const Icon* icon) {
+@@ -120,6 +168,9 @@ void one_shot_view_start_animation(OneShotView* view, const Icon* icon) {
      model->index = 0;
      model->icon = asset_packs_swap_icon(icon);
      model->block_input = true;
@@ -165,7 +174,7 @@ index 66ee7f8..d7bb80a 100644
      view_commit_model(view->view, true);
      furi_timer_start(view->update_timer, 1000 / model->icon->frame_rate);
  }
-@@ -129,3 +171,26 @@ View* one_shot_view_get_view(OneShotView* view) {
+@@ -129,3 +180,26 @@ View* one_shot_view_get_view(OneShotView* view) {
  
      return view->view;
  }

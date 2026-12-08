@@ -34,6 +34,14 @@ const char* acacia_degree_name(uint8_t level, AcaciaPath path);
 // out_size == 0 nothing is written, and the mark flag is still returned.
 bool acacia_degree_label(uint8_t level, AcaciaPath path, char* out, size_t out_size);
 
+// Measures the drawn width of text, in pixels.
+typedef size_t (*AcaciaWidthFn)(void* context, const char* text);
+
+// Wraps text in place for drawing: replaces the last space that keeps a line within
+// max_width with '\n', so lines break between words. A single word wider than
+// max_width stays on its own line.
+void acacia_wrap_words(char* text, AcaciaWidthFn width, void* context, size_t max_width);
+
 #ifdef __cplusplus
 }
 #endif

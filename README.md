@@ -32,7 +32,7 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 
 ## Degrees (Acacia Firmware)
 
-Levels become degrees, and there are 63 of them instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so upgrading keeps your level.
+Levels become degrees, and there are 63 of them instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so a Flipper below level 30 keeps its level when you upgrade. A Flipper already at Momentum's level 30 may start higher, because Momentum keeps counting XP past its top level; it gets no level-up for that jump, so pick your path under **Momentum Settings → Misc → Dolphin → Masonic Path**.
 
 | Levels | Degree |
 |---|---|
@@ -144,7 +144,7 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 
 **Acacia Firmware**: a rebranded Momentum build with the theme built in and a Masonic degree system:
 
-- [x] 63 levels instead of Momentum's 30 (levels 1–30 need the same XP as on Momentum, so upgrading keeps your level)
+- [x] 63 levels instead of Momentum's 30 (levels 1–30 need the same XP as on Momentum)
 - [x] Masonic Path setting (Momentum Settings → Misc → Dolphin) to pick or change the York Rite or Scottish Rite path
 - [x] Levels become degrees: Entered Apprentice, Fellowcraft, Master Mason
 - [x] Degrees after the 3rd follow your path: York Rite 4–13 (Mark Master to Order of the Temple), or Scottish Rite 4°–32° (Secret Master to Master of the Royal Secret)
@@ -153,7 +153,7 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 - [x] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction)
 - [x] Degree name with each level-up
 - [ ] Extra apps from Unleashed and RogueMaster
-- [x] Firmware releases (`.tgz` for qFlipper and the web updater) next to the theme pack
+- [x] Firmware releases (`.tgz` for qFlipper, `.zip` for an SD-card update) next to the theme pack
 
 ## Versioning and releases
 
