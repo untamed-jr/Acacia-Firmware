@@ -11,6 +11,8 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![code style: clang-format](https://img.shields.io/badge/code_style-clang--format-262d3a.svg)](https://clang.llvm.org/docs/ClangFormat.html)
+[![code style: shfmt](https://img.shields.io/badge/code_style-shfmt-00add8.svg)](https://github.com/mvdan/sh)
 
 [Download](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
 
