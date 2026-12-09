@@ -266,6 +266,22 @@ class CliTest(unittest.TestCase):
         self.assertTrue((self.mntm / "applications/external/ir_remote/application.fam").exists())
         self.assertFalse((self.mntm / "applications_user/rm_external_ir_remote").exists())
 
+    def test_stale_fap_does_not_count_as_built(self):
+        write_app(self.mntm, "applications/external/barcode",
+                  fam("barcode_app", "Barcode", version='"1.0"', weburl="https://github.com/x/bc"))
+        write_app(self.rm, "applications/external/barcode",
+                  fam("barcode_app", "Barcode", version='"2.0"', weburl="https://github.com/x/bc"))
+        self.run_import()
+        # Left over from building Momentum's copy, which has the same app ID
+        stale = self.build / ".extapps" / "barcode_app.fap"
+        stale.write_bytes(b"old")
+        self.assertEqual(self.run_cli("clean-faps", "--build-dir", str(self.build)), 0)
+        self.assertFalse(stale.exists())
+        log = self.build / "faps.log"
+        log.write_text("")
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
+        self.assertTrue((self.mntm / "applications/external/barcode/application.fam").exists())
+
     def test_drop_ratio_gate(self):
         self.assertTrue(A.drop_ratio_ok(100, 25))
         self.assertFalse(A.drop_ratio_ok(100, 26))

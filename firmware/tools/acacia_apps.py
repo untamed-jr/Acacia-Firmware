@@ -5,6 +5,7 @@ Every decision lives here, so it can be tested on a normal computer:
 
   import  scan Momentum and both sources, drop blocklisted apps and radio jammers,
           group duplicates, copy each group's winner into applications_user/
+  clean-faps  before an fbt build round, delete imported apps' old .fap files
   prune   after an fbt build round, drop imported apps that produced no .fap and
           fall back to the next-best copy (exit 3 when the tree changed)
   report  write the apps report and apply the release gates (exit 1 on failure)
@@ -378,6 +379,25 @@ def cmd_import(args):
     return 0
 
 
+def _imported_winners(state):
+    for g in state["groups"]:
+        if g["winner"] and not g["winner"].startswith("momentum:"):
+            yield next(c for c in map(_cand_from_json, g["candidates"]) if c.key == g["winner"])
+
+
+def cmd_clean_faps(args):
+    """Delete imported apps' .fap files so a build round proves each one builds now.
+
+    A Momentum app that an import replaced may share its app ID and leave an
+    old .fap behind, which would otherwise look like a successful build.
+    """
+    state = json.loads(pathlib.Path(args.state).read_text())
+    for c in _imported_winners(state):
+        for fap in pathlib.Path(args.build_dir, ".extapps").rglob(f"{c.main.appid}.fap"):
+            fap.unlink()
+    return 0
+
+
 def _fap_built(build_dir, appid):
     return any(pathlib.Path(build_dir, ".extapps").rglob(f"{appid}.fap"))
 
@@ -486,11 +506,14 @@ def main(argv=None):
     p = sub.add_parser("prune", parents=[common])
     p.add_argument("--build-dir", required=True)
     p.add_argument("--log", required=True)
+    p = sub.add_parser("clean-faps", parents=[common])
+    p.add_argument("--build-dir", required=True)
     p = sub.add_parser("report", parents=[common])
     p.add_argument("--out", required=True)
     p.add_argument("--tgz")
     args = parser.parse_args(argv)
-    return {"import": cmd_import, "prune": cmd_prune, "report": cmd_report}[args.command](args)
+    commands = {"import": cmd_import, "clean-faps": cmd_clean_faps, "prune": cmd_prune, "report": cmd_report}
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":

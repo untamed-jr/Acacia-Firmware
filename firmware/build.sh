@@ -130,6 +130,7 @@ build_apps() {
     local round rc log="$fw/work/faps.log"
     for round in 1 2 3; do
         echo ">> building apps (round $round)"
+        python3 "$fw/tools/acacia_apps.py" clean-faps --build-dir "$work/build/f7-firmware-C"
         (cd "$work" && ./fbt -k faps) > "$log" 2>&1 || true
         rc=0
         python3 "$fw/tools/acacia_apps.py" prune --build-dir "$work/build/f7-firmware-C" --log "$log" || rc=$?
