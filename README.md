@@ -9,6 +9,7 @@
 [![Latest release](https://img.shields.io/github/v/release/untamed-jr/Acacia-Firmware?label=release)](https://github.com/untamed-jr/Acacia-Firmware/releases/latest)
 [![CI](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
 
 [Download](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
 
@@ -35,13 +36,13 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 
 Levels become degrees, and there are 63 of them instead of Momentum's 30. Levels 1–30 need the same XP as on Momentum, so a Flipper below level 30 keeps its level when you upgrade. A Flipper already at Momentum's level 30 may start higher, because Momentum keeps counting XP past its top level; it gets no level-up for that jump, so pick your path under **Momentum Settings → Misc → Dolphin → Masonic Path**.
 
-| Levels | Degree |
-|---|---|
-| 1–3 | Entered Apprentice, Fellowcraft, Master Mason |
-| 4–13, York Rite | Mark Master, Past Master, Most Excellent Master, Royal Arch Mason, Royal Master, Select Master, Super Excellent Master, Order of the Red Cross, Order of Malta, Order of the Temple |
-| 4–32, Scottish Rite | 4° Secret Master through 32° Master of the Royal Secret (Southern Jurisdiction) |
-| 33, Scottish Rite | 33° Super Secret, Invite Only |
-| The rest, up to 63 | Joke degrees from Masonic running jokes, starting with Keeper of the Canned Green Beans |
+| Levels              | Degree                                                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–3                 | Entered Apprentice, Fellowcraft, Master Mason                                                                                                                                       |
+| 4–13, York Rite     | Mark Master, Past Master, Most Excellent Master, Royal Arch Mason, Royal Master, Select Master, Super Excellent Master, Order of the Red Cross, Order of Malta, Order of the Temple |
+| 4–32, Scottish Rite | 4° Secret Master through 32° Master of the Royal Secret (Southern Jurisdiction)                                                                                                     |
+| 33, Scottish Rite   | 33° Super Secret, Invite Only                                                                                                                                                       |
+| The rest, up to 63  | Joke degrees from Masonic running jokes, starting with Keeper of the Canned Green Beans                                                                                             |
 
 The first time your Flipper reaches level 4, the level-up shows **Choose your path**: press **Left** for York Rite or **Right** for Scottish Rite. You can change it later under **Momentum Settings → Misc → Dolphin → Masonic Path**. The full lists are in the [design notes](docs/design/degrees-and-firmware.md).
 
@@ -58,12 +59,12 @@ If an app crashes or misbehaves, [open an issue](https://github.com/untamed-jr/A
 
 ## Screenshots
 
-| | | |
-|:---:|:---:|:---:|
-| ![Sprig](docs/preview/Acacia_Sprig.gif)<br>Sprig (main logo) | ![Emblem](docs/preview/Acacia_Emblem.gif)<br>Emblem | ![Temple](docs/preview/Acacia_Temple.gif)<br>Temple |
-| ![The Approach](docs/preview/Lodge_Approach.gif)<br>The Approach | ![Perfect Ashlar](docs/preview/Perfect_Ashlar.gif)<br>Perfect Ashlar | ![The Acacia Grows](docs/preview/Acacia_Grows.gif)<br>The Acacia Grows |
+|                                                                      |                                                                                         |                                                                               |
+| :------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------: |
+|     ![Sprig](docs/preview/Acacia_Sprig.gif)<br>Sprig (main logo)     |                   ![Emblem](docs/preview/Acacia_Emblem.gif)<br>Emblem                   |              ![Temple](docs/preview/Acacia_Temple.gif)<br>Temple              |
+|   ![The Approach](docs/preview/Lodge_Approach.gif)<br>The Approach   |          ![Perfect Ashlar](docs/preview/Perfect_Ashlar.gif)<br>Perfect Ashlar           |    ![The Acacia Grows](docs/preview/Acacia_Grows.gif)<br>The Acacia Grows     |
 | ![All-Seeing Eye](docs/preview/All_Seeing_Eye.gif)<br>All-Seeing Eye | ![Point Within a Circle](docs/preview/Point_Within_Circle.gif)<br>Point Within a Circle | ![Three Lesser Lights](docs/preview/Lesser_Lights.gif)<br>Three Lesser Lights |
-| ![Beehive](docs/preview/Beehive.gif)<br>Beehive | ![Level up](docs/preview/Levelup.gif)<br>Level up | ![Profile screen](docs/preview/icons.png)<br>Profile screen and moods |
+|           ![Beehive](docs/preview/Beehive.gif)<br>Beehive            |                    ![Level up](docs/preview/Levelup.gif)<br>Level up                    |     ![Profile screen](docs/preview/icons.png)<br>Profile screen and moods     |
 
 ## Requirements
 
@@ -195,7 +196,11 @@ To publish a release:
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading.
+Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading. Markdown, YAML and JSON files are formatted with [Prettier](https://prettier.io); CI checks them, and this fixes them:
+
+```bash
+npx prettier@3.10.2 --write .
+```
 
 ## License
 

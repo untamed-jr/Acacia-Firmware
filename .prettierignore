@@ -1,0 +1,8 @@
+# Build output and fetched sources (not ours to format)
+firmware/work/
+firmware/sources/
+firmware/dist/
+theme/dist/
+.superpowers/
+# Patches must stay byte-for-byte as git wrote them
+firmware/patches/

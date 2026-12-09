@@ -36,6 +36,7 @@
 ### Task 1: Degree tables and level thresholds, tested on the host
 
 **Files:**
+
 - Create: `firmware/overlay/applications/services/dolphin/helpers/acacia_degrees.h`
 - Create: `firmware/overlay/applications/services/dolphin/helpers/acacia_degrees.c`
 - Create: `firmware/overlay/applications/services/dolphin/helpers/acacia_levels.h`
@@ -44,6 +45,7 @@
 - Modify: `.github/workflows/ci.yml` (add a `host-tests` job)
 
 **Interfaces:**
+
 - Produces (`acacia_degrees.h`, includes only `<stdbool.h> <stddef.h> <stdint.h>`):
   - `typedef enum { AcaciaPathNone = 0, AcaciaPathYork = 1, AcaciaPathScottish = 2, AcaciaPathCount } AcaciaPath;`
   - `#define ACACIA_LEVEL_MAX 63` and `#define ACACIA_NAME_MAX_LEN 48`
@@ -107,12 +109,14 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 2: Build script that produces an Acacia update package
 
 **Files:**
+
 - Create: `firmware/MOMENTUM_REF` (one line: `mntm-012`)
 - Create: `firmware/build.sh`
 - Create: `firmware/patches/0001-acacia-default-pack.patch`
 - Modify: `.gitignore` (add `firmware/work/`, `firmware/dist/`)
 
 **Interfaces:**
+
 - Consumes: the overlay files from Task 1, and `theme/tools/build_pack.py` (writes `theme/source/Acacia`).
 - Produces: `firmware/build.sh <command>`, using env `ACACIA_VERSION` (default `acacia-dev`, must match `^acacia-([0-9]{3}|dev)$`):
   - `prepare`: makes `firmware/work/momentum` an exact copy of the tag. It clones with `--depth 1 --branch <ref> --recurse-submodules --shallow-submodules` the first time. Later runs use `git checkout -f --detach <ref>`, `git submodule update --init --recursive` and `git clean -ffdx -e toolchain -e build`, so the tree is back to the tag but the fbt toolchain survives. Then it copies `firmware/overlay/.` over the tree, applies each `firmware/patches/*.patch` in name order with `git apply --index` (stopping on the first failure and naming the patch), runs `build_pack.py` and copies `theme/source/Acacia` to `assets/packs/Acacia`. Finally it commits everything as `acacia-build <build@localhost>` and runs `git tag -f "$ACACIA_VERSION"`, so `scripts/version.py` and `fbt_options.py` both pick up the name.
@@ -135,11 +139,13 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 3: Level cap 63, and idle animations at every level
 
 **Files:**
+
 - Create (via save-patch): `firmware/patches/0002-degree-levels.patch`, which modifies:
   - `applications/services/dolphin/helpers/dolphin_state.c` (the `DOLPHIN_LEVELS` definition)
   - `applications/services/desktop/animations/animation_manager.c` (`animation_manager_is_valid_idle_animation`)
 
 **Interfaces:**
+
 - Consumes: `ACACIA_DOLPHIN_LEVELS` from Task 1.
 - Produces: `DOLPHIN_LEVEL_COUNT == 62`, so max level is 63. Everything that already uses `DOLPHIN_LEVEL_COUNT + 1` (passport "Max Level!", the level-up check, Momentum Settings' "Dolphin Level" list) follows automatically.
 
@@ -151,12 +157,14 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 4: The Masonic path setting
 
 **Files:**
+
 - Create (via save-patch): `firmware/patches/0003-masonic-path-setting.patch`, which modifies:
   - `lib/momentum/settings.h` (add `uint8_t acacia_path;` as the last field of `MomentumSettings`, with the comment `// AcaciaPath: 0 not chosen, 1 York Rite, 2 Scottish Rite`)
   - `lib/momentum/settings.c` (default `.acacia_path = 0`; add the table entry `{setting_uint(acacia_path, 0, 2)}` at the end)
   - `applications/main/momentum_app/scenes/momentum_app_scene_misc_dolphin.c` (new item)
 
 **Interfaces:**
+
 - Produces: `momentum_settings.acacia_path`, read by Tasks 5 and 6 and cast to `AcaciaPath`.
 - Settings item: label `"Masonic Path"`, three values `"Not chosen"`, `"York Rite"`, `"Scottish Rite"`. It goes after "Butthurt Timer" and follows that item's pattern: on change, set `momentum_settings.acacia_path` and `app->save_settings = true`. Add `VarItemListIndexMasonicPath` to the enum, last.
 
@@ -168,11 +176,13 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 5: Profile screen shows the degree
 
 **Files:**
+
 - Create (via save-patch): `firmware/patches/0004-passport-degrees.patch`, which modifies:
   - `applications/settings/dolphin_passport/passport.c`
   - `applications/settings/dolphin_passport/mock_imports/mock_dolphin_state.c` (add `#include <applications/services/dolphin/helpers/acacia_degrees.c>`, the same trick it already uses for `dolphin_state.c`, because Passport is an external app)
 
 **Interfaces:**
+
 - Consumes: `acacia_degree_name`, `acacia_degree_label` (Task 1), `momentum_settings.acacia_path` (Task 4).
 - Screen (existing coordinates):
   - Line 1 at (59, 10) is the Flipper name, unchanged.
@@ -187,11 +197,13 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 6: Level-up popup and the Choose your path screen
 
 **Files:**
+
 - Create (via save-patch): `firmware/patches/0005-levelup-degree-popup.patch`, which modifies:
   - `applications/services/desktop/animations/views/one_shot_animation_view.h` and `.c`
   - `applications/services/desktop/animations/animation_manager.c`
 
 **Interfaces:**
+
 - Produces in `one_shot_animation_view.h`:
   - `typedef void (*OneShotChoiceCallback)(void* context, bool right);`
   - `void one_shot_view_set_caption(OneShotView* view, const char* title, const char* text);` After the animation finishes (`block_input` goes false), the view draws a card instead of the last frames: a white screen, `title` bold-centred at y 12, and `text` wrapped with `elements_text_box(canvas, 4, 18, 120, 34, AlignCenter, AlignCenter, text, false)`. The strings must be static (degree names are).
@@ -207,6 +219,7 @@ LABEL(63, AcaciaPathScottish, "63", true);
 ### Task 7: CI, releases, docs, and the on-device check
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml` (add a `firmware` job)
 - Modify: `.github/workflows/release.yml` (build and attach firmware)
 - Modify: `README.md` (install and update firmware; roadmap item done)
@@ -214,6 +227,7 @@ LABEL(63, AcaciaPathScottish, "63", true);
 - Create: `docs/firmware-device-check.md`
 
 **Interfaces:**
+
 - Consumes: `firmware/build.sh build` and its outputs in `firmware/dist/` (Task 2).
 
 - [ ] **Step 1: CI.** Add a `firmware` job on `ubuntu-latest` (`needs: host-tests`): checkout, Python 3.12, `pip install Pillow heatshrink2`, `ACACIA_VERSION=acacia-dev bash firmware/build.sh build`, then upload `firmware/dist/*` as an artifact. Cache `firmware/work/momentum/toolchain` keyed on `firmware/MOMENTUM_REF`.

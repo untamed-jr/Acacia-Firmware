@@ -15,11 +15,11 @@ The theme pack (acacia-001) can't do this, because level text and level count li
 
 ### Everyone: levels 1–3
 
-| Level | Degree |
-|---|---|
-| 1 | Entered Apprentice |
-| 2 | Fellowcraft |
-| 3 | Master Mason |
+| Level | Degree             |
+| ----- | ------------------ |
+| 1     | Entered Apprentice |
+| 2     | Fellowcraft        |
+| 3     | Master Mason       |
 
 ### Choosing a path
 
@@ -31,55 +31,55 @@ Until a path is chosen, level 4 and above show as "Master Mason" with a hint to 
 
 ### York Rite path
 
-| Level | Degree |
-|---|---|
-| 4 | Mark Master |
-| 5 | Past Master |
-| 6 | Most Excellent Master |
-| 7 | Royal Arch Mason |
-| 8 | Royal Master |
-| 9 | Select Master |
-| 10 | Super Excellent Master |
-| 11 | Order of the Red Cross |
-| 12 | Order of Malta |
-| 13 | Order of the Temple |
+| Level | Degree                                                                                     |
+| ----- | ------------------------------------------------------------------------------------------ |
+| 4     | Mark Master                                                                                |
+| 5     | Past Master                                                                                |
+| 6     | Most Excellent Master                                                                      |
+| 7     | Royal Arch Mason                                                                           |
+| 8     | Royal Master                                                                               |
+| 9     | Select Master                                                                              |
+| 10    | Super Excellent Master                                                                     |
+| 11    | Order of the Red Cross                                                                     |
+| 12    | Order of Malta                                                                             |
+| 13    | Order of the Temple                                                                        |
 | 14–63 | 14°–63°: joke degrees, starting with 14° Keeper of the Canned Green Beans (no special 33°) |
 
 ### Scottish Rite path (Southern Jurisdiction, which includes Los Angeles)
 
-| Level | Degree |
-|---|---|
-| 4 | 4° Secret Master |
-| 5 | 5° Perfect Master |
-| 6 | 6° Intimate Secretary |
-| 7 | 7° Provost and Judge |
-| 8 | 8° Intendant of the Building |
-| 9 | 9° Elu of the Nine |
-| 10 | 10° Elu of the Fifteen |
-| 11 | 11° Elu of the Twelve |
-| 12 | 12° Master Architect |
-| 13 | 13° Royal Arch of Solomon |
-| 14 | 14° Perfect Elu |
-| 15 | 15° Knight of the East |
-| 16 | 16° Prince of Jerusalem |
-| 17 | 17° Knight of the East and West |
-| 18 | 18° Knight Rose Croix |
-| 19 | 19° Pontiff |
-| 20 | 20° Master of the Symbolic Lodge |
-| 21 | 21° Noachite or Prussian Knight |
-| 22 | 22° Knight of the Royal Axe |
-| 23 | 23° Chief of the Tabernacle |
-| 24 | 24° Prince of the Tabernacle |
-| 25 | 25° Knight of the Brazen Serpent |
-| 26 | 26° Prince of Mercy |
-| 27 | 27° Knight Commander of the Temple |
-| 28 | 28° Knight of the Sun |
-| 29 | 29° Scottish Knight of St. Andrew |
-| 30 | 30° Knight Kadosh |
-| 31 | 31° Inspector Inquisitor |
-| 32 | 32° Master of the Royal Secret |
-| 33 | **33° Super Secret, Invite Only** (the joke stand-in for Inspector General Honorary) |
-| 34–63 | 34°–63°: joke degrees, starting with 34° Keeper of the Canned Green Beans |
+| Level | Degree                                                                               |
+| ----- | ------------------------------------------------------------------------------------ |
+| 4     | 4° Secret Master                                                                     |
+| 5     | 5° Perfect Master                                                                    |
+| 6     | 6° Intimate Secretary                                                                |
+| 7     | 7° Provost and Judge                                                                 |
+| 8     | 8° Intendant of the Building                                                         |
+| 9     | 9° Elu of the Nine                                                                   |
+| 10    | 10° Elu of the Fifteen                                                               |
+| 11    | 11° Elu of the Twelve                                                                |
+| 12    | 12° Master Architect                                                                 |
+| 13    | 13° Royal Arch of Solomon                                                            |
+| 14    | 14° Perfect Elu                                                                      |
+| 15    | 15° Knight of the East                                                               |
+| 16    | 16° Prince of Jerusalem                                                              |
+| 17    | 17° Knight of the East and West                                                      |
+| 18    | 18° Knight Rose Croix                                                                |
+| 19    | 19° Pontiff                                                                          |
+| 20    | 20° Master of the Symbolic Lodge                                                     |
+| 21    | 21° Noachite or Prussian Knight                                                      |
+| 22    | 22° Knight of the Royal Axe                                                          |
+| 23    | 23° Chief of the Tabernacle                                                          |
+| 24    | 24° Prince of the Tabernacle                                                         |
+| 25    | 25° Knight of the Brazen Serpent                                                     |
+| 26    | 26° Prince of Mercy                                                                  |
+| 27    | 27° Knight Commander of the Temple                                                   |
+| 28    | 28° Knight of the Sun                                                                |
+| 29    | 29° Scottish Knight of St. Andrew                                                    |
+| 30    | 30° Knight Kadosh                                                                    |
+| 31    | 31° Inspector Inquisitor                                                             |
+| 32    | 32° Master of the Royal Secret                                                       |
+| 33    | **33° Super Secret, Invite Only** (the joke stand-in for Inspector General Honorary) |
+| 34–63 | 34°–63°: joke degrees, starting with 34° Keeper of the Canned Green Beans            |
 
 Both paths end at level 63. Joke degrees only come after a path's real degrees: York gets 50 of
 them (14°–63°), Scottish gets 30 (34°–63°).
@@ -98,58 +98,58 @@ degree: York goes from 13° Order of the Temple to 14° Keeper of the Canned Gre
 goes from 32° Master of the Royal Secret through 33° Super Secret, Invite Only to 34° Keeper of the
 Canned Green Beans. Scottish runs out of levels at 63°, so it gets the first 30 names.
 
-| York path | Scottish path | Joke degree |
-|---|---|---|
-| 14° | 34° | Keeper of the Canned Green Beans |
-| 15° | 35° | Knight of the Pancake Breakfast |
-| 16° | 36° | Rider of the Goat |
-| 17° | 37° | Reader of the Previous Minutes |
-| 18° | 38° | Grand Balloter of the Light Bulb |
-| 19° | 39° | Past Master of "Not How We Did It" |
-| 20° | 40° | Still Waiting on the Illuminati Check |
-| 21° | 41° | Keeper of "It's a Secret" |
-| 22° | 42° | Grand Pancake Flipper |
-| 23° | 43° | Grand Inquisitor of Points In or Out |
-| 24° | 44° | Prince of the Spaghetti Dinner |
-| 25° | 45° | Knight of the Secret Handshake |
-| 26° | 46° | Chairman of World Domination (Tabled) |
-| 27° | 47° | Grand Washer of Breakfast Dishes |
-| 28° | 48° | Sublime Reheater of the Sausage |
-| 29° | 49° | Keeper of the Coffee Pot |
-| 30° | 50° | Bought the Ring on Amazon |
-| 31° | 51° | Exalted Asker of 2B1ASK1 |
-| 32° | 52° | Grand Lizard Person, Retired |
-| 33° | 53° | Volunteered for Senior Deacon Again |
-| 34° | 54° | Knight of the Folding Chair |
-| 35° | 55° | Most Excellent Debater of Dues |
-| 36° | 56° | Guardian of the Thermostat |
-| 37° | 57° | Knight of the Square and Compass Bumper Sticker |
-| 38° | 58° | Knight of the Tiny Parade Car |
-| 39° | 59° | Prince of the Unfinished Proficiency |
-| 40° | 60° | Grand Treasurer of the Festive Board |
-| 41° | 61° | Certified National Treasure Expert |
-| 42° | 62° | Thrice Illustrious Latecomer |
-| 43° | 63° | Supreme Grand Green Bean (last Scottish degree) |
-| 44° | – | Grand Steward of the Ice Machine |
-| 45° | – | Knight of the Name Tag |
-| 46° | – | Keeper of the Sacred Tupperware |
-| 47° | – | Prince of the Parking Lot |
-| 48° | – | Knight of the Long Toast |
-| 49° | – | Grand Master of the Group Photo |
-| 50° | – | Illustrious Finder of Reading Glasses |
-| 51° | – | Most Venerable Early Bird |
-| 52° | – | Grand Marshal of the Buffet Line |
-| 53° | – | Knight of the Last Donut |
-| 54° | – | Grand Herald of Announcements |
-| 55° | – | Knight of the Raffle Ticket |
-| 56° | – | Grand Custodian of the Coffee Filters |
-| 57° | – | Exalted Keeper of the Spare Batteries |
-| 58° | – | Most Patient Listener to Past Masters |
-| 59° | – | Grand Archivist of Old Photos |
-| 60° | – | Grand Commander of Casseroles |
-| 61° | – | Knight of the Second Helping |
-| 62° | – | Prince of the Perfect Parallel Park |
-| 63° | – | Ultimate Grand Green Bean Emeritus (last York degree) |
+| York path | Scottish path | Joke degree                                           |
+| --------- | ------------- | ----------------------------------------------------- |
+| 14°       | 34°           | Keeper of the Canned Green Beans                      |
+| 15°       | 35°           | Knight of the Pancake Breakfast                       |
+| 16°       | 36°           | Rider of the Goat                                     |
+| 17°       | 37°           | Reader of the Previous Minutes                        |
+| 18°       | 38°           | Grand Balloter of the Light Bulb                      |
+| 19°       | 39°           | Past Master of "Not How We Did It"                    |
+| 20°       | 40°           | Still Waiting on the Illuminati Check                 |
+| 21°       | 41°           | Keeper of "It's a Secret"                             |
+| 22°       | 42°           | Grand Pancake Flipper                                 |
+| 23°       | 43°           | Grand Inquisitor of Points In or Out                  |
+| 24°       | 44°           | Prince of the Spaghetti Dinner                        |
+| 25°       | 45°           | Knight of the Secret Handshake                        |
+| 26°       | 46°           | Chairman of World Domination (Tabled)                 |
+| 27°       | 47°           | Grand Washer of Breakfast Dishes                      |
+| 28°       | 48°           | Sublime Reheater of the Sausage                       |
+| 29°       | 49°           | Keeper of the Coffee Pot                              |
+| 30°       | 50°           | Bought the Ring on Amazon                             |
+| 31°       | 51°           | Exalted Asker of 2B1ASK1                              |
+| 32°       | 52°           | Grand Lizard Person, Retired                          |
+| 33°       | 53°           | Volunteered for Senior Deacon Again                   |
+| 34°       | 54°           | Knight of the Folding Chair                           |
+| 35°       | 55°           | Most Excellent Debater of Dues                        |
+| 36°       | 56°           | Guardian of the Thermostat                            |
+| 37°       | 57°           | Knight of the Square and Compass Bumper Sticker       |
+| 38°       | 58°           | Knight of the Tiny Parade Car                         |
+| 39°       | 59°           | Prince of the Unfinished Proficiency                  |
+| 40°       | 60°           | Grand Treasurer of the Festive Board                  |
+| 41°       | 61°           | Certified National Treasure Expert                    |
+| 42°       | 62°           | Thrice Illustrious Latecomer                          |
+| 43°       | 63°           | Supreme Grand Green Bean (last Scottish degree)       |
+| 44°       | –             | Grand Steward of the Ice Machine                      |
+| 45°       | –             | Knight of the Name Tag                                |
+| 46°       | –             | Keeper of the Sacred Tupperware                       |
+| 47°       | –             | Prince of the Parking Lot                             |
+| 48°       | –             | Knight of the Long Toast                              |
+| 49°       | –             | Grand Master of the Group Photo                       |
+| 50°       | –             | Illustrious Finder of Reading Glasses                 |
+| 51°       | –             | Most Venerable Early Bird                             |
+| 52°       | –             | Grand Marshal of the Buffet Line                      |
+| 53°       | –             | Knight of the Last Donut                              |
+| 54°       | –             | Grand Herald of Announcements                         |
+| 55°       | –             | Knight of the Raffle Ticket                           |
+| 56°       | –             | Grand Custodian of the Coffee Filters                 |
+| 57°       | –             | Exalted Keeper of the Spare Batteries                 |
+| 58°       | –             | Most Patient Listener to Past Masters                 |
+| 59°       | –             | Grand Archivist of Old Photos                         |
+| 60°       | –             | Grand Commander of Casseroles                         |
+| 61°       | –             | Knight of the Second Helping                          |
+| 62°       | –             | Prince of the Perfect Parallel Park                   |
+| 63°       | –             | Ultimate Grand Green Bean Emeritus (last York degree) |
 
 ## What you see on the Flipper
 

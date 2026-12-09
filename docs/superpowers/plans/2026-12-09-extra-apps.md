@@ -37,11 +37,13 @@
 ### Task 1: App catalog logic, tested on the host
 
 **Files:**
+
 - Create: `firmware/tools/acacia_apps.py`
 - Create: `firmware/tests/test_acacia_apps.py`
 - Modify: `firmware/tests/run.sh` (also run `python3 -m unittest discover -s firmware/tests -p 'test_*.py'`)
 
 **Interfaces (Produces, used by Tasks 2–3):**
+
 - `SOURCES = ("momentum", "unleashed", "roguemaster")`, the tie-break order.
 - `@dataclass(frozen=True) class AppInfo: appid: str; apptype: str; name: str; version: tuple[int, ...] | None; weburl: str; description: str`
 - `@dataclass class Candidate: source: str; folder: Path; apps: list[AppInfo]` with `main` property = first app of type EXTERNAL/MENUEXTERNAL, and `dest_name` property = `"{prefix}_{rel}"` where prefix is `unl`/`rm` and `rel` is the folder's path under `applications/` with `/` replaced by `_` (Momentum candidates keep their own folder name).
@@ -88,12 +90,14 @@
 ### Task 2: Fetch the pinned sources and import winners in `prepare`
 
 **Files:**
+
 - Create: `firmware/UNLEASHED_REF`, `firmware/ROGUEMASTER_REF` (one full SHA each)
 - Create: `firmware/apps/blocklist.txt` (header comment explaining the format; no entries yet, since the jammer rule is built in), `firmware/apps/overrides.txt` (header only)
 - Modify: `firmware/build.sh`
 - Modify: `.gitignore` (add `firmware/sources/`)
 
 **Interfaces:**
+
 - Consumes: the `import` subcommand from Task 1.
 - Produces: after `bash firmware/build.sh prepare`, the Momentum work tree holds the imported folders in `applications_user/`, and `firmware/work/acacia-apps.json` exists. The tree is committed and tagged as before, so the version stays clean.
 
@@ -106,9 +110,11 @@
 ### Task 3: Build filter, fallbacks, gates and the report
 
 **Files:**
+
 - Modify: `firmware/build.sh` (`build`)
 
 **Interfaces:**
+
 - Consumes: `prune` and `report` from Task 1; `prepare` from Task 2.
 - Produces: `firmware/dist/apps-report.md`, next to the `.tgz` and `.zip`.
 
@@ -125,9 +131,11 @@
 ### Task 4: CI and release
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml` (`firmware` job), `.github/workflows/release.yml`
 
 **Interfaces:**
+
 - Consumes: `firmware/dist/apps-report.md` from Task 3.
 
 - [ ] **Step 1: CI.** In the `firmware` job, add `firmware/dist/apps-report.md` to the uploaded artifact (it is already in `firmware/dist/*`; confirm). Add an `actions/cache@v4` for `firmware/sources` keyed on `hashFiles('firmware/UNLEASHED_REF', 'firmware/ROGUEMASTER_REF')`. Set `timeout-minutes: 120` on the job.
@@ -138,6 +146,7 @@
 ### Task 5: Docs and the acacia-003 release
 
 **Files:**
+
 - Modify: `README.md`, `CHANGELOG.md`, `docs/firmware-device-check.md`
 
 - [ ] **Step 1: README.** Add an "Apps" section after "Degrees", with numbers from the CI report:
@@ -146,7 +155,7 @@
   - that jammers are left out
   - where each release's apps report is
   - how to report a broken app: open an issue naming the app, and it goes on the blocklist
-  Add the pin files and `firmware/tools/`, `firmware/apps/` to the project layout. Under building from source, say the first build also fetches Unleashed and RogueMaster. Mark the roadmap item "Extra apps from Unleashed and RogueMaster" done.
+    Add the pin files and `firmware/tools/`, `firmware/apps/` to the project layout. Under building from source, say the first build also fetches Unleashed and RogueMaster. Mark the roadmap item "Extra apps from Unleashed and RogueMaster" done.
 - [ ] **Step 2: CHANGELOG.** "Added": the app counts by source, and the apps report attached to each release. "Updated": any Momentum apps replaced by newer copies, with their names from the report.
 - [ ] **Step 3: Device checklist.** Add checks that open:
   - one imported game
