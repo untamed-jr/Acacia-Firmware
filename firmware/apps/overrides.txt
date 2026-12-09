@@ -1,0 +1,8 @@
+# Duplicate winners picked by hand, for groups the automatic rule gets wrong:
+#
+#   appid = source:appid  # why
+#
+# The left side is any app ID in the duplicate group; the right side names the
+# copy that should ship (source is momentum, unleashed or roguemaster). A Momentum
+# app that is built into the firmware, or whose folder holds other apps, is
+# always kept and cannot be overridden.

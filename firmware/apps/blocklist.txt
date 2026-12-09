@@ -1,0 +1,7 @@
+# Apps never imported from Unleashed or RogueMaster, one per line:
+#
+#   source:appid  # reason
+#
+# source is unleashed, roguemaster, or * for either. The reason is shown in the
+# apps report. Radio jammers are always left out, without a line here: any app
+# whose name or description says jam, jammer or jamming.

@@ -27,6 +27,8 @@ SOURCE_DIRS = {"unleashed": ["main", "system", "examples"], "roguemaster": ["ext
 DROP_LIMIT = 0.25
 TGZ_LIMIT = 209_715_200  # 200 MB
 JAMMER = re.compile(r"\b(jam|jammer|jamming)\b", re.IGNORECASE)
+# Apps that watch for jamming (detectors, watchdogs) mention it too but do not jam.
+DETECTOR = re.compile(r"\b(detect\w*|watchdog|alerts?)\b", re.IGNORECASE)
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_STATE = REPO / "firmware" / "work" / "acacia-apps.json"
 
@@ -130,7 +132,8 @@ def parse_version(raw):
 
 
 def is_jammer(app):
-    return bool(JAMMER.search(app.name) or JAMMER.search(app.description))
+    text = f"{app.name}\n{app.description}"
+    return bool(JAMMER.search(text)) and not DETECTOR.search(text)
 
 
 def load_list(path):

@@ -76,6 +76,10 @@ class ParsingTest(unittest.TestCase):
         self.assertTrue(A.is_jammer(app("Radio Tool", "jamming Wi-Fi")))
         self.assertFalse(A.is_jammer(app("Jamboree")))
         self.assertFalse(A.is_jammer(app("Pyjama")))
+        # Tools that detect jamming are not jammers
+        self.assertFalse(A.is_jammer(app("Sub-GHz Jammer Detect",
+                                         "Detects sustained RF carrier waves indicating SubGHz jamming attacks")))
+        self.assertFalse(A.is_jammer(app("Cerberus", "a passive Sub-GHz RF watchdog. Alerts on jamming")))
 
 
 class GroupingTest(unittest.TestCase):

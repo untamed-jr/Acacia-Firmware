@@ -9,3 +9,4 @@ theme/source/
 firmware/work/
 firmware/dist/
 .fbt-toolchain/
+firmware/sources/
