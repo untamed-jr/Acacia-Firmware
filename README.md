@@ -29,6 +29,7 @@ Acacia replaces the Flipper Zero's dolphin with Masonic pixel art: idle screensa
 - **Level-up animation:** the sprig grows and blooms, with "Raised a degree"
 - **Stock pictures everywhere else.** The RFID, NFC, Sub-GHz and other working screens are unchanged.
 - **Masonic degrees** (Acacia Firmware only): the profile screen shows your degree instead of a level, each level-up names the degree you were raised to, and after the 3rd degree you choose the York Rite or the Scottish Rite
+- **Hundreds of extra apps** (Acacia Firmware only): the apps from Unleashed and RogueMaster that Momentum lacks, with no duplicates and no jammers
 
 ## Degrees (Acacia Firmware)
 
@@ -43,6 +44,17 @@ Levels become degrees, and there are 63 of them instead of Momentum's 30. Levels
 | The rest, up to 63 | Joke degrees from Masonic running jokes, starting with Keeper of the Canned Green Beans |
 
 The first time your Flipper reaches level 4, the level-up shows **Choose your path**: press **Left** for York Rite or **Right** for Scottish Rite. You can change it later under **Momentum Settings → Misc → Dolphin → Masonic Path**. The full lists are in the [design notes](docs/design/degrees-and-firmware.md).
+
+## Apps (Acacia Firmware)
+
+Acacia Firmware ships Momentum's own apps plus every app from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins) that Momentum doesn't already have. The current build has **@TOTAL@ apps** on the SD card: @IMPORTED@ come from Unleashed (@UNL@) and RogueMaster (@RM@), and @REPLACED@ Momentum apps were swapped for a newer copy of the same app. They are external apps, so they live on the SD card and cost no firmware space.
+
+- **No duplicates.** When two firmwares carry the same app (the same app ID or the same name), only one copy ships. Momentum's copy is kept when it is part of the firmware; otherwise the copy that builds wins, then the newer version of the same project, then Momentum, Unleashed and RogueMaster in that order. A few picks are made by hand in [`firmware/apps/overrides.txt`](firmware/apps/overrides.txt).
+- **Every app is built against Momentum.** An app that doesn't compile is left out, and the next-best copy ships if there is one.
+- **No jammers.** Apps whose name or description says they jam radio signals are left out, along with anything in [`firmware/apps/blocklist.txt`](firmware/apps/blocklist.txt).
+- **Each release lists what shipped.** `acacia-NNN-apps-report.md` on the release page lists the imported apps, every duplicate pick and why, the apps that were left out, and the build error for each one that failed.
+
+If an app crashes or misbehaves, [open an issue](https://github.com/untamed-jr/Acacia-Firmware/issues) naming it; it goes on the blocklist, or on the override list if another copy works better.
 
 ## Screenshots
 
@@ -88,13 +100,13 @@ Pick the default pack under **Momentum Settings → Interface → Graphics → A
 
 ### Firmware
 
-You need Linux or macOS with git, Python 3 (with `Pillow` and `heatshrink2`) and `zip`. The first build downloads Momentum and its toolchain, which takes a while.
+You need Linux or macOS with git, Python 3 (with `Pillow` and `heatshrink2`) and `zip`. The first build downloads Momentum and its toolchain, and the apps folders of Unleashed and RogueMaster, which takes a while. Building all the apps takes about half an hour.
 
 ```bash
 bash firmware/build.sh build
 ```
 
-The update package lands in `firmware/dist/` as `flipper-z-f7-update-acacia-dev.tgz` and `.zip`. Set `ACACIA_VERSION=acacia-NNN` to name a release build. The degree tables have host unit tests:
+The update package lands in `firmware/dist/` as `flipper-z-f7-update-acacia-dev.tgz` and `.zip`, next to `apps-report.md`. Set `ACACIA_VERSION=acacia-NNN` to name a release build. The degree tables and the app import tool have host unit tests:
 
 ```bash
 bash firmware/tests/run.sh
@@ -129,10 +141,14 @@ theme/tools/check_pack.py     Verifies a packed pack
 theme/tools/asset_packer.py   Momentum's asset packer, vendored unchanged
 theme/tools/stock/            Stock Momentum profile-screen frame the Acacia version is based on
 firmware/MOMENTUM_REF         The Momentum release Acacia Firmware is built on
+firmware/UNLEASHED_REF        The Unleashed commit extra apps are taken from
+firmware/ROGUEMASTER_REF      The RogueMaster commit extra apps are taken from
+firmware/apps/                Blocklist and hand-picked duplicate winners for the imported apps
+firmware/tools/acacia_apps.py Imports the extra apps, picks one copy per duplicate, drops apps that don't build, writes the apps report
 firmware/build.sh             Fetches Momentum, applies Acacia's files and patches, builds the update package
 firmware/overlay/             Acacia's own firmware files (degree tables), at their Momentum paths
 firmware/patches/             Acacia's changes to Momentum files, one patch per feature
-firmware/tests/               Host unit tests for the degree tables
+firmware/tests/               Host unit tests for the degree tables and the app import tool
 docs/firmware-device-check.md Checklist to run on a Flipper after flashing a new build
 docs/preview/                 Images and GIFs used in this README
 .github/workflows/            CI build and the release pipeline
@@ -152,7 +168,7 @@ The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in cod
 - [x] Degree number and name on the profile screen, in place of the mood line
 - [x] After the 3rd degree, the Flipper asks you to choose a path, **York Rite** or **Scottish Rite** (Southern Jurisdiction)
 - [x] Degree name with each level-up
-- [ ] Extra apps from Unleashed and RogueMaster
+- [x] Extra apps from Unleashed and RogueMaster, with duplicates removed and jammers left out
 - [x] Firmware releases (`.tgz` for qFlipper, `.zip` for an SD-card update) next to the theme pack
 
 ## Versioning and releases
@@ -174,7 +190,7 @@ To publish a release:
    git push origin acacia-002
    ```
 
-3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, runs the firmware tests, builds Acacia Firmware named `acacia-002`, creates the tag if needed, then publishes the GitHub Release with `acacia-002-asset-pack.zip`, `flipper-z-f7-update-acacia-002.tgz` and `flipper-z-f7-update-acacia-002.zip` attached and `CHANGELOG.md` as the notes.
+3. The [Release workflow](.github/workflows/release.yml) builds and verifies the theme pack, runs the firmware tests, builds Acacia Firmware named `acacia-002`, creates the tag if needed, then publishes the GitHub Release with `acacia-002-asset-pack.zip`, `flipper-z-f7-update-acacia-002.tgz` and `flipper-z-f7-update-acacia-002.zip` and `acacia-002-apps-report.md` attached and `CHANGELOG.md` as the notes.
 4. Clear `CHANGELOG.md` back to its four empty headings for the next release.
 
 ## Contributing
@@ -188,7 +204,7 @@ Issues and pull requests are welcome. Before opening a pull request, run `build_
 ## Acknowledgements
 
 - [Momentum Firmware](https://github.com/Next-Flip/Momentum-Firmware), the base for Acacia and the asset pack system
-- [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins), the sources for apps planned for the firmware stage
+- [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins), the sources of Acacia Firmware's extra apps, and the developers of each app
 - [Flipper Devices](https://flipperzero.one), for the Flipper Zero and its open firmware
 
 Acacia is an independent fan project. It isn't affiliated with or endorsed by any Masonic body, Flipper Devices, or the Momentum team.
