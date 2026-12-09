@@ -33,8 +33,10 @@ JAMMER = re.compile(r"jammer|jamming|(?<![a-z])jams?(?![a-z])|disrupt", re.IGNOR
 DETECTOR = re.compile(r"detect|watchdog", re.IGNORECASE)
 # fbt refuses app IDs outside this pattern; Momentum uses that to switch apps off (".cli_gui").
 FBT_APPID = re.compile(r"^[a-z0-9_]+$")
-# Momentum folders whose apps are not part of a release build, so an import may replace them.
-REPLACEABLE_DIRS = {"external", "debug", "examples"}
+# Momentum folders an import may replace: external apps, and debug apps (left out of releases).
+# Example apps stay pinned: Momentum leaves them out of releases on purpose, so a copy of
+# the same example from another firmware stays out too.
+REPLACEABLE_DIRS = {"external", "debug"}
 # If more apps than this fail in one round without a single error line, fbt itself stopped.
 SILENT_FAILURE_LIMIT = 20
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -268,9 +270,9 @@ def _superseded(c, group):
 
 def _unloadable(c):
     """A Momentum copy that never reaches a release package: fbt refuses its app ID
-    (Momentum's way of switching an app off), or it is a debug or example app."""
+    (Momentum's way of switching an app off), or it is a debug app."""
     return c.source == "momentum" and (
-        not FBT_APPID.match(c.main.appid) or c.rel.split("/")[0] in ("debug", "examples"))
+        not FBT_APPID.match(c.main.appid) or c.rel.split("/")[0] == "debug")
 
 
 def _supersedes_momentum(c, group):
@@ -317,7 +319,7 @@ def explain(ranked, failed, overrides):
     if _pinned(w, ranked) and not _unloadable(w):
         return "Momentum's copy is kept (built in, used by other Momentum code, or its folder holds other apps)"
     if any(_unloadable(c) for c in ranked[1:]):
-        return "Momentum's copy is not in its release package (switched off, or a debug or example app)"
+        return "Momentum's copy is not in its release package (switched off, or a debug app)"
     if any(c.key in failed for c in ranked):
         reason = "next-best copy after a build failure"
     elif _override_target(ranked, overrides):

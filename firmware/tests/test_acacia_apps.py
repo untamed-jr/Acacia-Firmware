@@ -203,6 +203,12 @@ class RankingTest(unittest.TestCase):
         r = cand(self.root / "r", "roguemaster", "applications/external/ccid", fam("ccid_test", "CCID Emu"))
         self.assertEqual(A.rank([m, r], set(), {})[0], r)
 
+    def test_example_apps_matching_momentums_examples_stay_out(self):
+        # Momentum leaves its example apps out of releases; an import of the same example must not ship
+        m = cand(self.root / "m", "momentum", "applications/examples/example_adc", fam("example_adc", "Example: ADC"))
+        u = cand(self.root / "u", "unleashed", "applications/examples/example_adc", fam("example_adc", "Example: ADC"))
+        self.assertEqual(A.rank([m, u], set(), {})[0], m)
+
     def test_momentum_not_replaceable_when_folder_has_other_apps(self):
         m = cand(self.root / "m", "momentum", "applications/external/app",
                  fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"),
