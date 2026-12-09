@@ -3,7 +3,7 @@
 
 Every decision lives here, so it can be tested on a normal computer:
 
-  import  scan Momentum and both sources, drop blocklisted apps and radio jammers,
+  import  scan Momentum and both sources, drop blocklisted apps and jammers,
           group duplicates, copy each group's winner into applications_user/
   clean-faps  before an fbt build round, delete imported apps' old .fap files
   prune   after an fbt build round, drop imported apps that produced no .fap and
@@ -352,7 +352,7 @@ def cmd_import(args):
         for c in scan(root, source, SOURCE_DIRS[source]):
             reason = blocklist.get(c.key, blocklist.get(f"*:{c.main.appid}"))
             if reason is None and any(is_jammer(a) for a in c.apps):
-                reason = "radio jammer (its name or description says it jams)"
+                reason = "jammer (its name or description says it jams)"
             if reason is not None:
                 state["blocked"].append({"source": source, "appid": c.main.appid, "name": c.main.name,
                                          "reason": reason or "blocklist.txt"})
@@ -415,7 +415,10 @@ def cmd_prune(args):
         if winner.source == "momentum" or _fap_built(args.build_dir, winner.main.appid):
             continue
         needle = f"applications_user/{winner.dest_name}/"
-        errors = [line.strip() for line in log_lines if needle in line][:5]
+        mentions = [line.strip() for line in log_lines if needle in line]
+        # Real errors first, then whatever else mentions the folder (compile lines)
+        errors = [m for m in mentions if re.search(r"error|failed", m, re.IGNORECASE)]
+        errors = (errors + [m for m in mentions if m not in errors])[:5]
         g["failures"].append({"key": winner.key, "name": winner.main.name,
                               "error": "\n".join(errors) or "no .fap was produced"})
         failed = {f["key"] for f in g["failures"]}

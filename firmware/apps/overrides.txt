@@ -6,3 +6,4 @@
 # copy that should ship (source is momentum, unleashed or roguemaster). A Momentum
 # app that is built into the firmware, or whose folder holds other apps, is
 # always kept and cannot be overridden.
+cfs_tag_writer = roguemaster:cfs_tag_writer_plus  # CFS Tag Writer+ is the maintained fork (v1.5 against v1.0)

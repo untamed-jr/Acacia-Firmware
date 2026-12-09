@@ -242,7 +242,7 @@ class CliTest(unittest.TestCase):
         self.assertIn("roguemaster:game (Game, v?)", text)
         self.assertIn("momentum:4inrow", text)
         self.assertIn("error: boom", text)
-        self.assertIn("roguemaster:nrf_jam (FZ nRF24 Jammer): radio jammer", text)
+        self.assertIn("roguemaster:nrf_jam (FZ nRF24 Jammer): jammer (its name", text)
 
     def test_prune_after_every_copy_failed(self):
         write_app(self.rm, "applications/external/solo", fam("solo", "Solo"))
@@ -281,6 +281,16 @@ class CliTest(unittest.TestCase):
         log.write_text("")
         self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
         self.assertTrue((self.mntm / "applications/external/barcode/application.fam").exists())
+
+    def test_failure_records_error_lines_first(self):
+        write_app(self.rm, "applications/external/solo", fam("solo", "Solo"))
+        self.run_import()
+        log = self.build / "faps.log"
+        log.write_text("\tCC\tapplications_user/rm_external_solo/a.c\n"
+                       "applications_user/rm_external_solo/a.c:3:10: fatal error: cfw/cfw.h: No such file\n")
+        self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log))
+        failure = json.loads(self.state.read_text())["groups"][0]["failures"][0]
+        self.assertTrue(failure["error"].startswith("applications_user/rm_external_solo/a.c:3:10: fatal error"))
 
     def test_drop_ratio_gate(self):
         self.assertTrue(A.drop_ratio_ok(100, 25))

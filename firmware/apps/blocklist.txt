@@ -6,3 +6,4 @@
 # apps report. Radio jammers are always left out, without a line here: any app
 # whose name or description says jam, jammer or jamming.
 unleashed:bad_usb  # duplicate of Momentum's built-in Bad KB (same app, renamed)
+roguemaster:xremote  # same app as Momentum's XRemote (flipper_xremote), but its app ID clashes with Momentum's Cross Remote and would hide it
