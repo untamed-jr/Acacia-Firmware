@@ -12,6 +12,7 @@ Every decision lives here, so it can be tested on a normal computer:
 
 Manifests (application.fam) are read with regular expressions, never executed.
 """
+
 import argparse
 import dataclasses
 import json
@@ -73,7 +74,7 @@ class Candidate:
         """Path below the tree's applications/ folder, e.g. external/snake_game."""
         parts = self.folder.parts
         i = len(parts) - 1 - parts[::-1].index("applications")
-        return "/".join(parts[i + 1:])
+        return "/".join(parts[i + 1 :])
 
     @property
     def dest_name(self):
@@ -91,6 +92,7 @@ class Candidate:
 
 
 # ------------------------------------------------------------------ parsing
+
 
 def _field(block, name):
     m = re.search(rf'\b{name}\s*=\s*"((?:[^"\\]|\\.)*)"', block)
@@ -116,15 +118,21 @@ def parse_manifest(text):
         version = re.search(r'fap_version\s*=\s*(?:"([^"]*)"|\(([^)]*)\))', block)
         raw = None
         if version:
-            raw = version.group(1) if version.group(1) is not None else version.group(2).replace(",", ".").replace(" ", "")
-        apps.append(AppInfo(
-            appid=appid,
-            apptype=apptype.group(1) if apptype else "",
-            name=_field(block, "name"),
-            version=parse_version(raw),
-            weburl=_field(block, "fap_weburl"),
-            description=_field(block, "fap_description"),
-        ))
+            raw = (
+                version.group(1)
+                if version.group(1) is not None
+                else version.group(2).replace(",", ".").replace(" ", "")
+            )
+        apps.append(
+            AppInfo(
+                appid=appid,
+                apptype=apptype.group(1) if apptype else "",
+                name=_field(block, "name"),
+                version=parse_version(raw),
+                weburl=_field(block, "fap_weburl"),
+                description=_field(block, "fap_description"),
+            )
+        )
     return apps
 
 
@@ -174,6 +182,7 @@ def load_list(path):
 
 # ------------------------------------------------------------------ scanning and ranking
 
+
 def scan(root, source, subdirs, skipped=None):
     """Candidates under root/applications/<subdirs>. Manifests whose app type can't be read
     are added to skipped (when given) so the report can list them."""
@@ -191,8 +200,14 @@ def scan(root, source, subdirs, skipped=None):
                 continue
             if source != "momentum" and not any(a.apptype in FAP_TYPES for a in apps):
                 if skipped is not None and any(not a.apptype for a in apps):
-                    skipped.append({"source": source, "appid": apps[0].appid, "name": apps[0].name,
-                                    "reason": "manifest not understood (app type not found)"})
+                    skipped.append(
+                        {
+                            "source": source,
+                            "appid": apps[0].appid,
+                            "name": apps[0].name,
+                            "reason": "manifest not understood (app type not found)",
+                        }
+                    )
                 continue
             cands.append(Candidate(source, entry, apps))
     return cands
@@ -262,8 +277,7 @@ def _superseded(c, group):
     if not url or c.main.version is None:
         return False
     return any(
-        o is not c and norm_url(o.main.weburl) == url and o.main.version is not None
-        and o.main.version > c.main.version
+        o is not c and norm_url(o.main.weburl) == url and o.main.version is not None and o.main.version > c.main.version
         for o in group
     )
 
@@ -271,16 +285,21 @@ def _superseded(c, group):
 def _unloadable(c):
     """A Momentum copy that never reaches a release package: fbt refuses its app ID
     (Momentum's way of switching an app off), or it is a debug app."""
-    return c.source == "momentum" and (
-        not FBT_APPID.match(c.main.appid) or c.rel.split("/")[0] == "debug")
+    return c.source == "momentum" and (not FBT_APPID.match(c.main.appid) or c.rel.split("/")[0] == "debug")
 
 
 def _supersedes_momentum(c, group):
     url = norm_url(c.main.weburl)
-    return bool(url) and c.main.version is not None and any(
-        o.source == "momentum" and norm_url(o.main.weburl) == url
-        and o.main.version is not None and c.main.version > o.main.version
-        for o in group
+    return (
+        bool(url)
+        and c.main.version is not None
+        and any(
+            o.source == "momentum"
+            and norm_url(o.main.weburl) == url
+            and o.main.version is not None
+            and c.main.version > o.main.version
+            for o in group
+        )
     )
 
 
@@ -301,15 +320,18 @@ def rank(group, failed, overrides):
         source, _, appid = target.partition(":")
         return c.source == source and any(a.appid == appid for a in c.apps)
 
-    return sorted(group, key=lambda c: (
-        0 if _pinned(c, group) and not _unloadable(c) else 1,
-        1 if c.key in failed or _unloadable(c) else 0,
-        0 if is_target(c) else 1,
-        1 if _superseded(c, group) else 0,
-        0 if _supersedes_momentum(c, group) else 1,
-        SOURCES.index(c.source),
-        c.dest_name,
-    ))
+    return sorted(
+        group,
+        key=lambda c: (
+            0 if _pinned(c, group) and not _unloadable(c) else 1,
+            1 if c.key in failed or _unloadable(c) else 0,
+            0 if is_target(c) else 1,
+            1 if _superseded(c, group) else 0,
+            0 if _supersedes_momentum(c, group) else 1,
+            SOURCES.index(c.source),
+            c.dest_name,
+        ),
+    )
 
 
 def explain(ranked, failed, overrides):
@@ -337,9 +359,14 @@ def drop_ratio_ok(imported, dropped, limit=DROP_LIMIT):
 
 # ------------------------------------------------------------------ state
 
+
 def _cand_to_json(c):
-    return {"source": c.source, "folder": str(c.folder), "referenced": c.referenced,
-            "apps": [dataclasses.asdict(a) for a in c.apps]}
+    return {
+        "source": c.source,
+        "folder": str(c.folder),
+        "referenced": c.referenced,
+        "apps": [dataclasses.asdict(a) for a in c.apps],
+    }
 
 
 def _cand_from_json(d):
@@ -397,8 +424,9 @@ def cmd_import(args):
             if reason is None and any(is_jammer(a, c.folder.name) for a in c.apps):
                 reason = "jammer (its name or description says it jams)"
             if reason is not None:
-                state["blocked"].append({"source": source, "appid": c.main.appid, "name": c.main.name,
-                                         "reason": reason or "blocklist.txt"})
+                state["blocked"].append(
+                    {"source": source, "appid": c.main.appid, "name": c.main.name, "reason": reason or "blocklist.txt"}
+                )
                 continue
             cands.append(c)
 
@@ -406,8 +434,12 @@ def cmd_import(args):
         if all(c.source == "momentum" for c in group):
             continue
         ranked = rank(group, set(), overrides)
-        group_state = {"candidates": [_cand_to_json(c) for c in ranked], "winner": None,
-                       "reason": explain(ranked, set(), overrides), "failures": []}
+        group_state = {
+            "candidates": [_cand_to_json(c) for c in ranked],
+            "winner": None,
+            "reason": explain(ranked, set(), overrides),
+            "failures": [],
+        }
         if ranked[0].source == "momentum":
             group_state["winner"] = ranked[0].key
         else:
@@ -417,8 +449,7 @@ def cmd_import(args):
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, indent=1))
     imported = sum(1 for g in state["groups"] if not g["winner"].startswith("momentum:"))
-    print(f"acacia_apps: {imported} apps imported, {len(state['blocked'])} blocked, "
-          f"{len(state['groups'])} groups")
+    print(f"acacia_apps: {imported} apps imported, {len(state['blocked'])} blocked, {len(state['groups'])} groups")
     return 0
 
 
@@ -448,7 +479,9 @@ def _fap_built(build_dir, appid):
 def cmd_prune(args):
     state_path = pathlib.Path(args.state)
     state = json.loads(state_path.read_text())
-    log_lines = pathlib.Path(args.log).read_text(errors="replace").splitlines() if pathlib.Path(args.log).exists() else []
+    log_lines = (
+        pathlib.Path(args.log).read_text(errors="replace").splitlines() if pathlib.Path(args.log).exists() else []
+    )
     changed = False
     silent = 0
     for g in state["groups"]:
@@ -459,8 +492,9 @@ def cmd_prune(args):
         if winner.source == "momentum":
             continue
         # Built, but calls firmware functions this build doesn't export: it would not load
-        unresolved = [line.strip() for line in log_lines
-                      if f"/{winner.main.appid}.fap: app may not be runnable" in line]
+        unresolved = [
+            line.strip() for line in log_lines if f"/{winner.main.appid}.fap: app may not be runnable" in line
+        ]
         if _fap_built(args.build_dir, winner.main.appid) and not unresolved:
             continue
         needle = f"applications_user/{winner.dest_name}/"
@@ -470,23 +504,28 @@ def cmd_prune(args):
         errors = (errors + [m for m in mentions if m not in errors])[:5]
         if not errors:
             silent += 1
-        g["failures"].append({"key": winner.key, "name": winner.main.name,
-                              "error": "\n".join(errors) or "no .fap was produced"})
+        g["failures"].append(
+            {"key": winner.key, "name": winner.main.name, "error": "\n".join(errors) or "no .fap was produced"}
+        )
         failed = {f["key"] for f in g["failures"]}
         ranked = rank(group, failed, state["overrides"])
         new = ranked[0]
         if new.key in failed:
             # Every copy failed: nothing of this group ships.
-            shutil.rmtree(pathlib.Path(state["momentum_root"], "applications_user", winner.dest_name),
-                          ignore_errors=True)
+            shutil.rmtree(
+                pathlib.Path(state["momentum_root"], "applications_user", winner.dest_name), ignore_errors=True
+            )
             g["winner"] = None
         else:
             _apply_winner(state, g, winner, new)
         g["reason"] = explain(ranked, failed, state["overrides"])
         changed = True
     if silent > SILENT_FAILURE_LIMIT:
-        print(f"acacia_apps: {silent} apps produced no .fap and no error line; "
-              "fbt seems to have stopped early (see the log)", file=sys.stderr)
+        print(
+            f"acacia_apps: {silent} apps produced no .fap and no error line; "
+            "fbt seems to have stopped early (see the log)",
+            file=sys.stderr,
+        )
         return 2
     state["groups"] = [g for g in state["groups"] if g["winner"] is not None or g["failures"]]
     state_path.write_text(json.dumps(state, indent=1))
@@ -494,6 +533,7 @@ def cmd_prune(args):
 
 
 # ------------------------------------------------------------------ report
+
 
 def cmd_report(args):
     state = json.loads(pathlib.Path(args.state).read_text())
@@ -515,14 +555,19 @@ def cmd_report(args):
         version = ".".join(map(str, main["version"])) if main["version"] else "?"
         return f"{d['source']}:{main['appid']} ({main['name']}, v{version})"
 
-    out = ["# Acacia extra apps report", "",
-           f"- Imported and shipped: {len(shipped)}",
-           f"- Momentum apps replaced by a better copy: {len(replaced)}",
-           f"- Dropped because they did not build against Momentum: {len(failures)}",
-           f"- Blocked: {len(state['blocked'])}",
-           f"- Not imported because the manifest could not be read: {len(state.get('skipped', []))}",
-           f"- Duplicate groups resolved: {len(dupes)}", "",
-           "## Shipped imports", ""]
+    out = [
+        "# Acacia extra apps report",
+        "",
+        f"- Imported and shipped: {len(shipped)}",
+        f"- Momentum apps replaced by a better copy: {len(replaced)}",
+        f"- Dropped because they did not build against Momentum: {len(failures)}",
+        f"- Blocked: {len(state['blocked'])}",
+        f"- Not imported because the manifest could not be read: {len(state.get('skipped', []))}",
+        f"- Duplicate groups resolved: {len(dupes)}",
+        "",
+        "## Shipped imports",
+        "",
+    ]
     for g in sorted(shipped, key=lambda g: g["winner"]):
         w = next(d for d in g["candidates"] if key_of(d) == g["winner"])
         out.append(f"- {label(w)}")
@@ -543,8 +588,11 @@ def cmd_report(args):
 
     ok = True
     if not drop_ratio_ok(attempted, len(failures)):
-        print(f"acacia_apps: {len(failures)} of {attempted} imported apps failed to build "
-              f"(limit {int(DROP_LIMIT * 100)}%)", file=sys.stderr)
+        print(
+            f"acacia_apps: {len(failures)} of {attempted} imported apps failed to build "
+            f"(limit {int(DROP_LIMIT * 100)}%)",
+            file=sys.stderr,
+        )
         ok = False
     if args.tgz:
         size = pathlib.Path(args.tgz).stat().st_size

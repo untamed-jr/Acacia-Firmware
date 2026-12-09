@@ -10,6 +10,7 @@ Writes:
   theme/dist/Acacia-asset-pack.zip
   docs/preview/              GIFs and PNGs used by the README
 """
+
 import io
 import math
 import pathlib
@@ -34,8 +35,9 @@ STOCK = HERE / "stock"
 
 # =================================================================== idle animations
 class Anim:
-    def __init__(self, name, passive, active=None, frame_rate=4, duration=300,
-                 cooldown=7, cycles=3, bubble=None, weight=3):
+    def __init__(
+        self, name, passive, active=None, frame_rate=4, duration=300, cooldown=7, cycles=3, bubble=None, weight=3
+    ):
         self.name, self.passive, self.active = name, passive, active or passive[-2:]
         self.frame_rate, self.duration, self.cooldown = frame_rate, duration, cooldown
         self.cycles, self.bubble, self.weight = cycles, bubble, weight
@@ -57,34 +59,59 @@ class Anim:
             A.to_png_1bit(img).save(d / f"frame_{i}.png")
         P, Ac = len(self.passive), len(self.active)
         meta = [
-            "Filetype: Flipper Animation", "Version: 1", "",
-            "Width: 128", "Height: 64",
-            f"Passive frames: {P}", f"Active frames: {Ac}",
+            "Filetype: Flipper Animation",
+            "Version: 1",
+            "",
+            "Width: 128",
+            "Height: 64",
+            f"Passive frames: {P}",
+            f"Active frames: {Ac}",
             "Frames order: " + " ".join(map(str, order)),
-            f"Active cycles: {self.cycles}", f"Frame rate: {self.frame_rate}",
-            f"Duration: {self.duration}", f"Active cooldown: {self.cooldown}", "",
+            f"Active cycles: {self.cycles}",
+            f"Frame rate: {self.frame_rate}",
+            f"Duration: {self.duration}",
+            f"Active cooldown: {self.cooldown}",
+            "",
         ]
         if self.bubble:
             x, y, txt, ah, av = self.bubble
-            meta += ["Bubble slots: 1", "",
-                     "Slot: 0", f"X: {x}", f"Y: {y}", "Text: " + txt.replace("\n", "\\n"),
-                     f"AlignH: {ah}", f"AlignV: {av}",
-                     f"StartFrame: {P}", f"EndFrame: {P + Ac * self.cycles - 1}", ""]
+            meta += [
+                "Bubble slots: 1",
+                "",
+                "Slot: 0",
+                f"X: {x}",
+                f"Y: {y}",
+                "Text: " + txt.replace("\n", "\\n"),
+                f"AlignH: {ah}",
+                f"AlignV: {av}",
+                f"StartFrame: {P}",
+                f"EndFrame: {P + Ac * self.cycles - 1}",
+                "",
+            ]
         else:
             meta += ["Bubble slots: 0", ""]
         (d / "meta.txt").write_text("\n".join(meta))
         return len(uniq)
 
     def manifest_entry(self):
-        return "\n".join([f"Name: {self.name}", "Min butthurt: 0", "Max butthurt: 14",
-                          "Min level: 1", "Max level: 30", f"Weight: {self.weight}", ""])
+        return "\n".join(
+            [
+                f"Name: {self.name}",
+                "Min butthurt: 0",
+                "Max butthurt: 14",
+                "Min level: 1",
+                "Max level: 30",
+                f"Weight: {self.weight}",
+                "",
+            ]
+        )
 
 
 def logo_emblem_base():
     img = new()
     A.square_and_compasses(img, 30, 4, 1.05)
-    A.text(img, 61, 18, 'ACACIA', scale=2, adv=11)
-    A.ctext(img, 93, 38, 'FIRMWARE')
+    A.text(img, 61, 18, "ACACIA", scale=2, adv=11)
+    A.ctext(img, 93, 38, "FIRMWARE")
     return img
 
 
@@ -120,7 +147,7 @@ def logo_temple(phase):
     A.lodge(img, wall_top=18, show_altar=False, eye=False)
     A.eye_in_triangle(img, 64, 27, 7, rays_phase=phase, no_down=True, ray_scale=0.8)
     ImageDraw.Draw(img).rectangle([16, 0, 112, 16], fill=CLR)
-    A.ctext(img, 64, 1, 'ACACIA', scale=2, adv=11)
+    A.ctext(img, 64, 1, "ACACIA", scale=2, adv=11)
     return img
 
 
@@ -132,16 +159,17 @@ def anim_temple():
 def logo_sprig(lean, phase):
     img = new()
     A.acacia_sprig(img, (24, 62), 46, lean=lean, bloom_phase=phase)
-    A.text(img, 52, 16, 'ACACIA', scale=2, adv=11)
+    A.text(img, 52, 16, "ACACIA", scale=2, adv=11)
     ImageDraw.Draw(img).line([(52, 35), (117, 35)], fill=INK)
-    A.text(img, 52, 39, 'FIRMWARE', adv=8)
+    A.text(img, 52, 39, "FIRMWARE", adv=8)
     return img
 
 
 def anim_sprig():
     p = [logo_sprig(1.0, 0), logo_sprig(1.08, 1), logo_sprig(1.14, 0), logo_sprig(1.08, 1)]
-    return Anim("Acacia_Sprig", p, p[:2], frame_rate=2, bubble=(56, 48, "Ever green", "Left", "Top"),
-                weight=9)  # the main logo, shown about three times as often as the others
+    return Anim(
+        "Acacia_Sprig", p, p[:2], frame_rate=2, bubble=(56, 48, "Ever green", "Left", "Top"), weight=9
+    )  # the main logo, shown about three times as often as the others
 
 
 def anim_approach():
@@ -229,8 +257,16 @@ def anim_acacia_grows():
 
 
 def anim_eye():
-    script = [(0, False, 0), (1, False, 0), (0, False, -1), (1, False, -1), (0, True, 0),
-              (1, False, 0), (0, False, 1), (1, False, 1)]
+    script = [
+        (0, False, 0),
+        (1, False, 0),
+        (0, False, -1),
+        (1, False, -1),
+        (0, True, 0),
+        (1, False, 0),
+        (0, False, 1),
+        (1, False, 1),
+    ]
     frames = []
     for ph, blink, look in script:
         img = new()
@@ -274,8 +310,13 @@ def anim_point_circle():
             A.open_book(img, cx, cy - r - 9, 9)
         tail.append(img)
     passive = frames + [tail[0]] * 2 + [tail[1]] * 3 + [tail[2]] * 12
-    return Anim("Point_Within_Circle", passive, [tail[2], tail[2]], frame_rate=6,
-                bubble=(2, 2, "Keep within\ndue bounds", "Left", "Top"))
+    return Anim(
+        "Point_Within_Circle",
+        passive,
+        [tail[2], tail[2]],
+        frame_rate=6,
+        bubble=(2, 2, "Keep within\ndue bounds", "Left", "Top"),
+    )
 
 
 def anim_lesser_lights():
@@ -292,8 +333,9 @@ def anim_lesser_lights():
         A.candle(img, 104, 63, 16, k + 1)
         A.candle(img, 64, 31, 6, k + 2)
         frames.append(img)
-    return Anim("Lesser_Lights", frames, frames[:2], frame_rate=4,
-                bubble=(84, 2, "Three\nlesser\nlights", "Left", "Top"))
+    return Anim(
+        "Lesser_Lights", frames, frames[:2], frame_rate=4, bubble=(84, 2, "Three\nlesser\nlights", "Left", "Top")
+    )
 
 
 def anim_beehive():
@@ -310,8 +352,18 @@ def anim_beehive():
 
 
 def anims():
-    return [anim_emblem(), anim_temple(), anim_sprig(), anim_approach(), anim_ashlar(),
-            anim_acacia_grows(), anim_eye(), anim_point_circle(), anim_lesser_lights(), anim_beehive()]
+    return [
+        anim_emblem(),
+        anim_temple(),
+        anim_sprig(),
+        anim_approach(),
+        anim_ashlar(),
+        anim_acacia_grows(),
+        anim_eye(),
+        anim_point_circle(),
+        anim_lesser_lights(),
+        anim_beehive(),
+    ]
 
 
 # =================================================================== icons
@@ -343,8 +395,8 @@ def passport_face(mood):
 
 def passport_bg():
     img = stock("passport_128x64.png")
-    ImageDraw.Draw(img).rectangle([12, 52, 56, 59], fill=CLR)   # remove "MNTM-III"
-    A.text(img, 15, 52, 'ACACIA')
+    ImageDraw.Draw(img).rectangle([12, 52, 56, 59], fill=CLR)  # remove "MNTM-III"
+    A.text(img, 15, 52, "ACACIA")
     return img
 
 
@@ -358,14 +410,16 @@ def levelup_frames():
         if i >= 5:
             for k in range(18):
                 a = 2 * math.pi * (k + (i % 2) * 0.5) / 18
-                d.line([(64 + 26 * math.cos(a), 26 + 26 * math.sin(a)),
-                        (64 + 70 * math.cos(a), 26 + 70 * math.sin(a))], fill=INK)
+                d.line(
+                    [(64 + 26 * math.cos(a), 26 + 26 * math.sin(a)), (64 + 70 * math.cos(a), 26 + 70 * math.sin(a))],
+                    fill=INK,
+                )
             d.rectangle([4, 50, 123, 63], fill=CLR)
             d.ellipse([46, 2, 82, 50], fill=CLR)
         d.arc([44, 46, 84, 60], 180, 360, fill=INK)
         A.acacia_sprig(img, (64, 49), 42, grow=g, lean=1.0, bloom_phase=i % 2)
         if i >= 6:
-            A.ctext(img, 64, 55, 'RAISED A DEGREE')
+            A.ctext(img, 64, 55, "RAISED A DEGREE")
         frames.append(img)
     return frames
 
@@ -385,13 +439,13 @@ LCD_BG, LCD_FG = (255, 135, 20), (20, 12, 0)
 
 
 def lcd(img, scale=4):
-    rgb = Image.new('RGB', img.size, LCD_BG)
+    rgb = Image.new("RGB", img.size, LCD_BG)
     rgb.paste(LCD_FG, mask=img.point(lambda v: 255 if v > 127 else 0))
     return rgb.resize((img.size[0] * scale, img.size[1] * scale), Image.NEAREST)
 
 
 def save_gif(frames, fps, path):
-    pal = [lcd(f).convert('P', palette=Image.ADAPTIVE, colors=2) for f in frames]
+    pal = [lcd(f).convert("P", palette=Image.ADAPTIVE, colors=2) for f in frames]
     pal[0].save(path, save_all=True, append_images=pal[1:], duration=int(1000 / fps), loop=0, disposal=1)
 
 
@@ -402,7 +456,7 @@ def icon_sheet(items, path):
     ch = max(c.size[1] for c in cells) + pad
     cols = 4
     rows = math.ceil(len(cells) / cols)
-    sheet = Image.new('RGB', (cols * cw + pad, rows * ch + pad), (32, 32, 32))
+    sheet = Image.new("RGB", (cols * cw + pad, rows * ch + pad), (32, 32, 32))
     for i, c in enumerate(cells):
         sheet.paste(c, (pad + (i % cols) * cw, pad + (i // cols) * ch))
     sheet.save(path)
@@ -442,6 +496,7 @@ def main():
 
     # pack with Momentum's own packer
     from asset_packer import pack
+
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)

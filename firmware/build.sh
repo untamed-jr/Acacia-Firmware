@@ -16,20 +16,22 @@ fw="$root/firmware"
 work="$fw/work/momentum"
 dist="$fw/dist"
 repo_url="https://github.com/Next-Flip/Momentum-Firmware.git"
-ref="$(tr -d '[:space:]' < "$fw/MOMENTUM_REF")"
+ref="$(tr -d '[:space:]' <"$fw/MOMENTUM_REF")"
 version="${ACACIA_VERSION:-acacia-dev}"
 sources="$fw/sources"
 
-die() { echo "build.sh: $*" >&2; exit 1; }
+die() {
+    echo "build.sh: $*" >&2; exit 1
+}
 
-[[ "$version" =~ ^acacia-([0-9]{3}|dev)$ ]] \
-    || die "ACACIA_VERSION must be acacia-NNN or acacia-dev, got '$version'"
+[[ "$version" =~ ^acacia-([0-9]{3}|dev)$ ]] ||
+    die "ACACIA_VERSION must be acacia-NNN or acacia-dev, got '$version'"
 
 # fetch_source NAME URL: keep firmware/sources/NAME at the commit in firmware/NAME_REF,
 # with only applications/ checked out and file contents fetched on demand.
 fetch_source() {
     local name="$1" url="$2" dir="$sources/$1" want
-    want="$(tr -d '[:space:]' < "$fw/$(echo "$name" | tr '[:lower:]' '[:upper:]')_REF")"
+    want="$(tr -d '[:space:]' <"$fw/$(echo "$name" | tr '[:lower:]' '[:upper:]')_REF")"
     if [ ! -d "$dir/.git" ]; then
         git init -q "$dir"
         git -C "$dir" remote add origin "$url"
@@ -73,7 +75,7 @@ prepare() {
     done
 
     echo ">> building Acacia theme pack"
-    python3 "$root/theme/tools/build_pack.py" > /dev/null
+    python3 "$root/theme/tools/build_pack.py" >/dev/null
     rm -rf "$work/assets/packs/Acacia"
     mkdir -p "$work/assets/packs"
     cp -a "$root/theme/source/Acacia" "$work/assets/packs/Acacia"
@@ -99,7 +101,7 @@ commit_tree() {
     git -C "$work" add -A
     git -C "$work" -c user.name=acacia-build -c user.email=build@localhost \
         commit -q --allow-empty -m "Acacia $version on Momentum $ref"
-    git -C "$work" tag -f "$version" > /dev/null
+    git -C "$work" tag -f "$version" >/dev/null
 }
 
 build() {
@@ -108,8 +110,8 @@ build() {
     echo ">> ./fbt updater_package"
     (cd "$work" && DIST_SUFFIX="$version" WORKFLOW_BRANCH_OR_TAG="$version" ./fbt updater_package)
 
-    git -C "$work" diff --quiet "$ref" -- targets/f7/api_symbols.csv \
-        || die "the firmware API changed (targets/f7/api_symbols.csv); imported apps must not change it"
+    git -C "$work" diff --quiet "$ref" -- targets/f7/api_symbols.csv ||
+        die "the firmware API changed (targets/f7/api_symbols.csv); imported apps must not change it"
 
     local out="$work/dist/f7-C"
     mkdir -p "$dist"
@@ -119,8 +121,8 @@ build() {
     echo ">> wrote $dist/flipper-z-f7-update-$version.{tgz,zip}"
 
     python3 "$fw/tools/acacia_apps.py" report --out "$dist/apps-report.md" \
-        --tgz "$dist/flipper-z-f7-update-$version.tgz" \
-        || die "the apps report failed a release gate (see above)"
+        --tgz "$dist/flipper-z-f7-update-$version.tgz" ||
+        die "the apps report failed a release gate (see above)"
     echo ">> wrote $dist/apps-report.md"
 }
 
@@ -131,7 +133,7 @@ build_apps() {
     for round in 1 2 3; do
         echo ">> building apps (round $round)"
         python3 "$fw/tools/acacia_apps.py" clean-faps --build-dir "$work/build/f7-firmware-C"
-        (cd "$work" && ./fbt -k faps) > "$log" 2>&1 || true
+        (cd "$work" && ./fbt -k faps) >"$log" 2>&1 || true
         rc=0
         python3 "$fw/tools/acacia_apps.py" prune --build-dir "$work/build/f7-firmware-C" --log "$log" || rc=$?
         if [ "$rc" = 0 ]; then
@@ -161,13 +163,13 @@ save_patch() {
     mkdir -p "$fw/patches"
     local file
     file="$fw/patches/$(printf '%04d' $((last + 1)))-$name.patch"
-    printf '%s\n' "$diff" > "$file"
+    printf '%s\n' "$diff" >"$file"
     echo ">> wrote ${file#"$root"/}"
 }
 
 case "${1:-}" in
-    prepare) prepare ;;
-    build) build ;;
-    save-patch) save_patch "${2:-}" ;;
-    *) die "usage: build.sh prepare | build | save-patch NAME" ;;
+prepare) prepare ;;
+build) build ;;
+save-patch) save_patch "${2:-}" ;;
+*) die "usage: build.sh prepare | build | save-patch NAME" ;;
 esac

@@ -1,4 +1,5 @@
 """Host tests for firmware/tools/acacia_apps.py (the extra-apps import tool)."""
+
 import contextlib
 import io
 import json
@@ -77,8 +78,11 @@ class ParsingTest(unittest.TestCase):
         self.assertFalse(A.is_jammer(app("Jamboree")))
         self.assertFalse(A.is_jammer(app("Pyjama")))
         # Tools that detect jamming are not jammers
-        self.assertFalse(A.is_jammer(app("Sub-GHz Jammer Detect",
-                                         "Detects sustained RF carrier waves indicating SubGHz jamming attacks")))
+        self.assertFalse(
+            A.is_jammer(
+                app("Sub-GHz Jammer Detect", "Detects sustained RF carrier waves indicating SubGHz jamming attacks")
+            )
+        )
         self.assertFalse(A.is_jammer(app("Cerberus", "a passive Sub-GHz RF watchdog. Alerts on jamming")))
 
     def test_is_jammer_catches_joined_words_ids_and_folders(self):
@@ -126,8 +130,11 @@ class GroupingTest(unittest.TestCase):
 
     def test_multi_app_folder_groups_all_ids(self):
         r = cand(
-            self.root / "r", "roguemaster", "applications/external/a",
-            fam("a", "A App"), fam("a_plugin", "A Plugin", apptype="PLUGIN"),
+            self.root / "r",
+            "roguemaster",
+            "applications/external/a",
+            fam("a", "A App"),
+            fam("a_plugin", "A Plugin", apptype="PLUGIN"),
         )
         m = cand(self.root / "m", "momentum", "applications/external/ap", fam("a_plugin", "Something"))
         groups = A.group_duplicates([r, m])
@@ -149,10 +156,15 @@ class RankingTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def pair(self, m_version, r_version, m_url="https://github.com/x/app", r_url="https://github.com/x/app"):
-        m = cand(self.root / "m", "momentum", "applications/external/app",
-                 fam("app", "App", version=m_version, weburl=m_url))
-        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
-                 fam("app_rm", "App", version=r_version, weburl=r_url))
+        m = cand(
+            self.root / "m", "momentum", "applications/external/app", fam("app", "App", version=m_version, weburl=m_url)
+        )
+        r = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/app2",
+            fam("app_rm", "App", version=r_version, weburl=r_url),
+        )
         return m, r
 
     def test_rank_same_weburl_higher_version_wins(self):
@@ -164,9 +176,24 @@ class RankingTest(unittest.TestCase):
         self.assertEqual(A.rank([m, r], set(), {})[0], m)
 
     def test_rank_different_projects_source_order(self):
-        m = cand(self.root / "m", "momentum", "applications/external/app", fam("app", "App", version='"1.0"', weburl="https://a"))
-        u = cand(self.root / "u", "unleashed", "applications/system/app", fam("app", "App", version='"9.0"', weburl="https://b"))
-        r = cand(self.root / "r", "roguemaster", "applications/external/app", fam("app", "App", version='"9.0"', weburl="https://c"))
+        m = cand(
+            self.root / "m",
+            "momentum",
+            "applications/external/app",
+            fam("app", "App", version='"1.0"', weburl="https://a"),
+        )
+        u = cand(
+            self.root / "u",
+            "unleashed",
+            "applications/system/app",
+            fam("app", "App", version='"9.0"', weburl="https://b"),
+        )
+        r = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/app",
+            fam("app", "App", version='"9.0"', weburl="https://c"),
+        )
         self.assertEqual([c.source for c in A.rank([r, u, m], set(), {})], ["momentum", "unleashed", "roguemaster"])
 
     def test_failed_ranks_last(self):
@@ -178,19 +205,39 @@ class RankingTest(unittest.TestCase):
         self.assertEqual(A.rank([m, r], set(), {"app": "roguemaster:app_rm"})[0], r)
 
     def test_momentum_not_replaceable_outside_external(self):
-        m = cand(self.root / "m", "momentum", "applications/system/app",
-                 fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"))
-        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
-                 fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"))
+        m = cand(
+            self.root / "m",
+            "momentum",
+            "applications/system/app",
+            fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"),
+        )
+        r = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/app2",
+            fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"),
+        )
         self.assertEqual(A.rank([m, r], set(), {"app": "roguemaster:app_rm"})[0], m)
 
     def test_copy_that_supersedes_momentum_beats_unrelated_same_name(self):
-        m = cand(self.root / "m", "momentum", "applications/external/mine",
-                 fam("mine", "Mine Sweeper", version='"1.0"', weburl="https://github.com/x/mine"))
-        newer = cand(self.root / "r", "roguemaster", "applications/external/zz_mine",
-                     fam("mine", "Minesweeper Redux", version='"2.0"', weburl="https://github.com/x/mine"))
-        other = cand(self.root / "r", "roguemaster", "applications/external/aa_other",
-                     fam("other_mine", "Minesweeper", version='"9.0"', weburl="https://github.com/y/other"))
+        m = cand(
+            self.root / "m",
+            "momentum",
+            "applications/external/mine",
+            fam("mine", "Mine Sweeper", version='"1.0"', weburl="https://github.com/x/mine"),
+        )
+        newer = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/zz_mine",
+            fam("mine", "Minesweeper Redux", version='"2.0"', weburl="https://github.com/x/mine"),
+        )
+        other = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/aa_other",
+            fam("other_mine", "Minesweeper", version='"9.0"', weburl="https://github.com/y/other"),
+        )
         self.assertEqual(A.rank([m, other, newer], set(), {})[0], newer)
 
     def test_momentum_copy_fbt_cannot_load_loses(self):
@@ -199,7 +246,9 @@ class RankingTest(unittest.TestCase):
         self.assertEqual(A.rank([m, r], set(), {})[0], r)
 
     def test_momentum_debug_app_is_replaceable(self):
-        m = cand(self.root / "m", "momentum", "applications/debug/ccid_test", fam("ccid_test", "CCID Debug", apptype="DEBUG"))
+        m = cand(
+            self.root / "m", "momentum", "applications/debug/ccid_test", fam("ccid_test", "CCID Debug", apptype="DEBUG")
+        )
         r = cand(self.root / "r", "roguemaster", "applications/external/ccid", fam("ccid_test", "CCID Emu"))
         self.assertEqual(A.rank([m, r], set(), {})[0], r)
 
@@ -210,11 +259,19 @@ class RankingTest(unittest.TestCase):
         self.assertEqual(A.rank([m, u], set(), {})[0], m)
 
     def test_momentum_not_replaceable_when_folder_has_other_apps(self):
-        m = cand(self.root / "m", "momentum", "applications/external/app",
-                 fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"),
-                 fam("lonely", "Lonely Tool"))
-        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
-                 fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"))
+        m = cand(
+            self.root / "m",
+            "momentum",
+            "applications/external/app",
+            fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"),
+            fam("lonely", "Lonely Tool"),
+        )
+        r = cand(
+            self.root / "r",
+            "roguemaster",
+            "applications/external/app2",
+            fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"),
+        )
         self.assertEqual(A.rank([m, r], set(), {})[0], m)
 
 
@@ -242,15 +299,30 @@ class CliTest(unittest.TestCase):
 
     def run_import(self):
         return self.run_cli(
-            "import", "--momentum", str(self.mntm), "--unleashed", str(self.unl),
-            "--roguemaster", str(self.rm), "--blocklist", str(self.block), "--overrides", str(self.over),
+            "import",
+            "--momentum",
+            str(self.mntm),
+            "--unleashed",
+            str(self.unl),
+            "--roguemaster",
+            str(self.rm),
+            "--blocklist",
+            str(self.block),
+            "--overrides",
+            str(self.over),
         )
 
     def test_fallback_restores_momentum(self):
-        write_app(self.mntm, "applications/external/four",
-                  fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"))
-        write_app(self.rm, "applications/external/four",
-                  fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"))
+        write_app(
+            self.mntm,
+            "applications/external/four",
+            fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"),
+        )
+        write_app(
+            self.rm,
+            "applications/external/four",
+            fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"),
+        )
         self.assertEqual(self.run_import(), 0)
         self.assertFalse((self.mntm / "applications/external/four").exists())
         self.assertTrue((self.mntm / "applications_user/rm_external_four").exists())
@@ -269,10 +341,16 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 0)
 
     def test_report_lists_decisions_and_gates(self):
-        write_app(self.mntm, "applications/external/four",
-                  fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"))
-        write_app(self.rm, "applications/external/four",
-                  fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"))
+        write_app(
+            self.mntm,
+            "applications/external/four",
+            fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"),
+        )
+        write_app(
+            self.rm,
+            "applications/external/four",
+            fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"),
+        )
         write_app(self.rm, "applications/external/game", fam("game", "Game"))
         write_app(self.rm, "applications/external/jam", fam("nrf_jam", "FZ nRF24 Jammer"))
         self.run_import()
@@ -304,22 +382,34 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 0)
 
     def test_momentum_folder_used_by_other_code_is_kept(self):
-        write_app(self.mntm, "applications/external/ir_remote",
-                  fam("ir_remote", "IR Remote", version='"1.0"', weburl="https://github.com/x/ir"))
+        write_app(
+            self.mntm,
+            "applications/external/ir_remote",
+            fam("ir_remote", "IR Remote", version='"1.0"', weburl="https://github.com/x/ir"),
+        )
         archive = self.mntm / "applications/main/archive"
         archive.mkdir(parents=True)
         (archive / "archive_files.c").write_text('#include "applications/external/ir_remote/infrared_remote.h"\n')
-        write_app(self.rm, "applications/external/ir_remote",
-                  fam("ir_remote", "IR Remote", version='"2.0"', weburl="https://github.com/x/ir"))
+        write_app(
+            self.rm,
+            "applications/external/ir_remote",
+            fam("ir_remote", "IR Remote", version='"2.0"', weburl="https://github.com/x/ir"),
+        )
         self.assertEqual(self.run_import(), 0)
         self.assertTrue((self.mntm / "applications/external/ir_remote/application.fam").exists())
         self.assertFalse((self.mntm / "applications_user/rm_external_ir_remote").exists())
 
     def test_stale_fap_does_not_count_as_built(self):
-        write_app(self.mntm, "applications/external/barcode",
-                  fam("barcode_app", "Barcode", version='"1.0"', weburl="https://github.com/x/bc"))
-        write_app(self.rm, "applications/external/barcode",
-                  fam("barcode_app", "Barcode", version='"2.0"', weburl="https://github.com/x/bc"))
+        write_app(
+            self.mntm,
+            "applications/external/barcode",
+            fam("barcode_app", "Barcode", version='"1.0"', weburl="https://github.com/x/bc"),
+        )
+        write_app(
+            self.rm,
+            "applications/external/barcode",
+            fam("barcode_app", "Barcode", version='"2.0"', weburl="https://github.com/x/bc"),
+        )
         self.run_import()
         # Left over from building Momentum's copy, which has the same app ID
         stale = self.build / ".extapps" / "barcode_app.fap"
@@ -335,8 +425,10 @@ class CliTest(unittest.TestCase):
         write_app(self.rm, "applications/external/solo", fam("solo", "Solo"))
         self.run_import()
         log = self.build / "faps.log"
-        log.write_text("\tCC\tapplications_user/rm_external_solo/a.c\n"
-                       "applications_user/rm_external_solo/a.c:3:10: fatal error: cfw/cfw.h: No such file\n")
+        log.write_text(
+            "\tCC\tapplications_user/rm_external_solo/a.c\n"
+            "applications_user/rm_external_solo/a.c:3:10: fatal error: cfw/cfw.h: No such file\n"
+        )
         self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log))
         failure = json.loads(self.state.read_text())["groups"][0]["failures"][0]
         self.assertTrue(failure["error"].startswith("applications_user/rm_external_solo/a.c:3:10: fatal error"))
@@ -361,15 +453,15 @@ class CliTest(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-
-
     def test_unresolved_firmware_symbols_count_as_failure(self):
         write_app(self.rm, "applications/external/cerb", fam("cerberus", "Cerberus"))
         self.run_import()
         (self.build / ".extapps" / "cerberus.fap").write_bytes(b"fap")
         log = self.build / "faps.log"
-        log.write_text("build/f7-firmware-C/.extapps/cerberus.impsyms: build/f7-firmware-C/.extapps/cerberus.fap: "
-                       "app may not be runnable. Symbols not resolved using firmware's API: {'f'}\n")
+        log.write_text(
+            "build/f7-firmware-C/.extapps/cerberus.impsyms: build/f7-firmware-C/.extapps/cerberus.fap: "
+            "app may not be runnable. Symbols not resolved using firmware's API: {'f'}\n"
+        )
         self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
         failure = json.loads(self.state.read_text())["groups"][0]["failures"][0]
         self.assertIn("may not be runnable", failure["error"])

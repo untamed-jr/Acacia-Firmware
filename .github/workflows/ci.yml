@@ -34,11 +34,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Prettier (Markdown, YAML, JSON)
-        run: npx --yes prettier@3.10.2 --check .
+      - run: pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0
+      - name: Ruff, clang-format, shfmt and Prettier
+        run: bash format.sh --check
 
   firmware:
     runs-on: ubuntu-latest

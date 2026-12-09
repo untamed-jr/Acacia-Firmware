@@ -3,6 +3,7 @@
 Images are Pillow 'L' images where INK (255) is a lit pixel and CLR (0) is background.
 `to_png_1bit` converts to what Flipper tooling expects: black ink on white.
 """
+
 import math
 import random
 
@@ -11,47 +12,47 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 INK, CLR = 255, 0
 
 FONT = {
-    'A': ".###.|#...#|#...#|#####|#...#|#...#|#...#",
-    'B': "####.|#...#|#...#|####.|#...#|#...#|####.",
-    'C': ".###.|#...#|#....|#....|#....|#...#|.###.",
-    'D': "####.|#...#|#...#|#...#|#...#|#...#|####.",
-    'E': "#####|#....|#....|####.|#....|#....|#####",
-    'F': "#####|#....|#....|####.|#....|#....|#....",
-    'G': ".###.|#...#|#....|#.###|#...#|#...#|.####",
-    'H': "#...#|#...#|#...#|#####|#...#|#...#|#...#",
-    'I': ".###.|..#..|..#..|..#..|..#..|..#..|.###.",
-    'J': "..###|...#.|...#.|...#.|...#.|#..#.|.##..",
-    'K': "#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#",
-    'L': "#....|#....|#....|#....|#....|#....|#####",
-    'M': "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#",
-    'N': "#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
-    'O': ".###.|#...#|#...#|#...#|#...#|#...#|.###.",
-    'P': "####.|#...#|#...#|####.|#....|#....|#....",
-    'R': "####.|#...#|#...#|####.|#.#..|#..#.|#...#",
-    'S': ".####|#....|#....|.###.|....#|....#|####.",
-    'T': "#####|..#..|..#..|..#..|..#..|..#..|..#..",
-    'U': "#...#|#...#|#...#|#...#|#...#|#...#|.###.",
-    'V': "#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
-    'W': "#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.",
-    'Y': "#...#|#...#|.#.#.|..#..|..#..|..#..|..#..",
-    '!': "..#..|..#..|..#..|..#..|..#..|.....|..#..",
-    ' ': ".....|.....|.....|.....|.....|.....|.....",
-    '.': ".....|.....|.....|.....|.....|.....|..#..",
+    "A": ".###.|#...#|#...#|#####|#...#|#...#|#...#",
+    "B": "####.|#...#|#...#|####.|#...#|#...#|####.",
+    "C": ".###.|#...#|#....|#....|#....|#...#|.###.",
+    "D": "####.|#...#|#...#|#...#|#...#|#...#|####.",
+    "E": "#####|#....|#....|####.|#....|#....|#####",
+    "F": "#####|#....|#....|####.|#....|#....|#....",
+    "G": ".###.|#...#|#....|#.###|#...#|#...#|.####",
+    "H": "#...#|#...#|#...#|#####|#...#|#...#|#...#",
+    "I": ".###.|..#..|..#..|..#..|..#..|..#..|.###.",
+    "J": "..###|...#.|...#.|...#.|...#.|#..#.|.##..",
+    "K": "#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#",
+    "L": "#....|#....|#....|#....|#....|#....|#####",
+    "M": "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#",
+    "N": "#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
+    "O": ".###.|#...#|#...#|#...#|#...#|#...#|.###.",
+    "P": "####.|#...#|#...#|####.|#....|#....|#....",
+    "R": "####.|#...#|#...#|####.|#.#..|#..#.|#...#",
+    "S": ".####|#....|#....|.###.|....#|....#|####.",
+    "T": "#####|..#..|..#..|..#..|..#..|..#..|..#..",
+    "U": "#...#|#...#|#...#|#...#|#...#|#...#|.###.",
+    "V": "#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
+    "W": "#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.",
+    "Y": "#...#|#...#|.#.#.|..#..|..#..|..#..|..#..",
+    "!": "..#..|..#..|..#..|..#..|..#..|.....|..#..",
+    " ": ".....|.....|.....|.....|.....|.....|.....",
+    ".": ".....|.....|.....|.....|.....|.....|..#..",
 }
 
 
 def new(w=128, h=64):
-    return Image.new('L', (w, h), CLR)
+    return Image.new("L", (w, h), CLR)
 
 
 def to_png_1bit(img):
     """Ink -> black, background -> white, mode '1' (what asset_packer expects)."""
-    return ImageOps.invert(img.point(lambda v: 255 if v > 127 else 0)).convert('1')
+    return ImageOps.invert(img.point(lambda v: 255 if v > 127 else 0)).convert("1")
 
 
 def from_png_1bit(path):
     """Load a stock Flipper PNG (black ink on white) into this module's convention."""
-    return ImageOps.invert(Image.open(path).convert('L')).point(lambda v: 255 if v > 127 else 0)
+    return ImageOps.invert(Image.open(path).convert("L")).point(lambda v: 255 if v > 127 else 0)
 
 
 # ------------------------------------------------------------------ text
@@ -60,9 +61,9 @@ def text(img, x, y, s, scale=1, adv=None, color=INK):
     W, H = img.size
     adv = adv if adv is not None else 6 * scale
     for i, ch in enumerate(s):
-        for ry, row in enumerate(FONT[ch].split('|')):
+        for ry, row in enumerate(FONT[ch].split("|")):
             for rx, c in enumerate(row):
-                if c != '#':
+                if c != "#":
                     continue
                 for dy in range(scale):
                     for dx in range(scale):
@@ -136,14 +137,15 @@ def square_and_compasses(img, cx, top, size=1.0, with_g=True):
     haloed(img, comp)
     if with_g:
         if s >= 0.8:
-            text(img, round(cx - 2), round(top + 22 * s), 'G')
+            text(img, round(cx - 2), round(top + 22 * s), "G")
         else:
             gx, gy = round(cx), round(top + 25 * s)
             d.ellipse([gx - 2, gy - 2, gx + 2, gy + 2], outline=INK)
 
 
-def eye_in_triangle(img, cx, cy, r, rays_phase=None, blink=False, look=0,
-                    no_down=False, tear=False, closed_sad=False, ray_scale=1.0):
+def eye_in_triangle(
+    img, cx, cy, r, rays_phase=None, blink=False, look=0, no_down=False, tear=False, closed_sad=False, ray_scale=1.0
+):
     d = ImageDraw.Draw(img)
     pts = [(cx, cy - r), (cx - r * 0.95, cy + r * 0.55), (cx + r * 0.95, cy + r * 0.55)]
     if rays_phase is not None:
@@ -154,8 +156,11 @@ def eye_in_triangle(img, cx, cy, r, rays_phase=None, blink=False, look=0,
                 continue
             r0 = r * 1.15
             r1 = r * (1.9 if (i + rays_phase) % 2 == 0 else 1.55) * ray_scale
-            d.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
-                    (cx + r1 * math.cos(a), cy + r1 * math.sin(a))], fill=INK, width=1)
+            d.line(
+                [(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))],
+                fill=INK,
+                width=1,
+            )
         d.polygon(pts, fill=CLR)
     d.polygon(pts, outline=INK)
     d.polygon([(x + (cx - x) * 0.12, y + (cy - y) * 0.12) for x, y in pts], outline=INK)
@@ -241,8 +246,13 @@ def open_book(img, cx, y, w=7, rays=False):
     if rays:
         for a in range(200, 341, 28):
             aa = math.radians(a)
-            d.line([(cx + (w + 2) * math.cos(aa), y + 2 + (w + 2) * math.sin(aa) * 0.8),
-                    (cx + (w + 6) * math.cos(aa), y + 2 + (w + 6) * math.sin(aa) * 0.8)], fill=INK)
+            d.line(
+                [
+                    (cx + (w + 2) * math.cos(aa), y + 2 + (w + 2) * math.sin(aa) * 0.8),
+                    (cx + (w + 6) * math.cos(aa), y + 2 + (w + 6) * math.sin(aa) * 0.8),
+                ],
+                fill=INK,
+            )
 
 
 def big_book(img, cx, top, w=24, h=16):
@@ -292,7 +302,9 @@ def perfect_ashlar(img, x0, y0, s=23, k=8, top_dither=False):
     d.polygon([(x0, y0), (x0 + k, y0 - k), (x0 + s + k, y0 - k), (x0 + s, y0)], fill=CLR, outline=INK)
     if top_dither:
         m = new(*img.size)
-        ImageDraw.Draw(m).polygon([(x0 + 2, y0 - 1), (x0 + k + 1, y0 - k + 1), (x0 + s + k - 2, y0 - k + 1), (x0 + s - 1, y0 - 1)], fill=255)
+        ImageDraw.Draw(m).polygon(
+            [(x0 + 2, y0 - 1), (x0 + k + 1, y0 - k + 1), (x0 + s + k - 2, y0 - k + 1), (x0 + s - 1, y0 - 1)], fill=255
+        )
         dither(img, (x0, y0 - k, x0 + s + k, y0), 4, mask=m)
     d.rectangle([x0, y0, x0 + s, y0 + s], fill=CLR, outline=INK)
     d.polygon([(x0 + s, y0), (x0 + s + k, y0 - k), (x0 + s + k, y0 + s - k), (x0 + s, y0 + s)], fill=INK)
@@ -307,21 +319,26 @@ def gavel(img, hand, head):
     px_, py_ = -uy, ux
     hw, hl = 3, 7
     c = (head[0] + ux * 2, head[1] + uy * 2)
-    d.polygon([(c[0] + px_ * hl + ux * hw, c[1] + py_ * hl + uy * hw),
-               (c[0] - px_ * hl + ux * hw, c[1] - py_ * hl + uy * hw),
-               (c[0] - px_ * hl - ux * hw, c[1] - py_ * hl - uy * hw),
-               (c[0] + px_ * hl - ux * hw, c[1] + py_ * hl - uy * hw)], fill=INK)
+    d.polygon(
+        [
+            (c[0] + px_ * hl + ux * hw, c[1] + py_ * hl + uy * hw),
+            (c[0] - px_ * hl + ux * hw, c[1] - py_ * hl + uy * hw),
+            (c[0] - px_ * hl - ux * hw, c[1] - py_ * hl - uy * hw),
+            (c[0] + px_ * hl - ux * hw, c[1] + py_ * hl - uy * hw),
+        ],
+        fill=INK,
+    )
 
 
 def candle(img, x, base, h, flame_phase):
     d = ImageDraw.Draw(img)
-    d.rectangle([x - 6, base - 2, x + 6, base], fill=INK)          # candlestick foot
-    d.rectangle([x - 1, base - 9, x + 1, base - 2], fill=INK)        # stem
-    d.rectangle([x - 4, base - 11, x + 4, base - 9], fill=INK)       # drip pan
+    d.rectangle([x - 6, base - 2, x + 6, base], fill=INK)  # candlestick foot
+    d.rectangle([x - 1, base - 9, x + 1, base - 2], fill=INK)  # stem
+    d.rectangle([x - 4, base - 11, x + 4, base - 9], fill=INK)  # drip pan
     d.rectangle([x - 3, base - 11 - h, x + 3, base - 11], fill=CLR, outline=INK)
     dither(img, (x + 1, base - 10 - h, x + 2, base - 12), 2)
     top = base - 11 - h
-    d.line([(x, top), (x, top - 2)], fill=INK)                      # wick
+    d.line([(x, top), (x, top - 2)], fill=INK)  # wick
     sway = [0, 1, 0, -1][flame_phase % 4]
     fh = [10, 12, 9, 11][flame_phase % 4]
     d.polygon([(x - 3, top - 4), (x + 3, top - 4), (x + sway, top - 2 - fh)], fill=INK)
@@ -339,8 +356,8 @@ def beehive(img, cx, base, w=30, h=28):
     for i in range(bands):
         t0 = i / bands
         t1 = (i + 1) / bands
-        ww0 = w * math.sqrt(max(0.0, 1 - t0 ** 2))
-        ww1 = w * math.sqrt(max(0.0, 1 - t1 ** 2))
+        ww0 = w * math.sqrt(max(0.0, 1 - t0**2))
+        ww1 = w * math.sqrt(max(0.0, 1 - t1**2))
         y0 = base - h * t0
         y1 = base - h * t1
         d.rounded_rectangle([cx - ww0, y1, cx + ww0, y0], radius=3, outline=INK, fill=CLR)
@@ -394,8 +411,8 @@ def lodge(img, eye_phase=0, wall_top=4, show_altar=True, eye=True, lights=None):
         d.line([(55, 33), (73, 33)], fill=INK)
         open_book(img, 64, 28, 6)
         d.line([(61, 30), (64, 27), (67, 30)], fill=INK)
-    pillar(img, 3, 'B', top=12)
-    pillar(img, 116, 'J', top=12)
+    pillar(img, 3, "B", top=12)
+    pillar(img, 116, "J", top=12)
 
 
 def walker(img, foot_y, step, kneel=False):

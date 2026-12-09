@@ -1,0 +1,3 @@
+line-length = 120
+# Vendored from Momentum unchanged; build output and fetched sources aren't ours.
+extend-exclude = ["theme/tools/asset_packer.py", "firmware/work", "firmware/sources", "firmware/dist", "theme/dist"]

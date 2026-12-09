@@ -6,37 +6,51 @@
 
 static int failures = 0;
 
-#define CHECK(cond) \
-    do { \
-        if(!(cond)) { \
+#define CHECK(cond)                                                         \
+    do {                                                                    \
+        if(!(cond)) {                                                       \
             printf("%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
-            failures++; \
-        } \
+            failures++;                                                     \
+        }                                                                   \
     } while(0)
 
-#define STR(actual, expected) \
-    do { \
-        const char* a_ = (actual); \
+#define STR(actual, expected)                           \
+    do {                                                \
+        const char* a_ = (actual);                      \
         if(a_ == NULL || strcmp(a_, (expected)) != 0) { \
-            printf("%s:%d: got \"%s\", want \"%s\"\n", __FILE__, __LINE__, a_ ? a_ : "(null)", (expected)); \
-            failures++; \
-        } \
+            printf(                                     \
+                "%s:%d: got \"%s\", want \"%s\"\n",     \
+                __FILE__,                               \
+                __LINE__,                               \
+                a_ ? a_ : "(null)",                     \
+                (expected));                            \
+            failures++;                                 \
+        }                                               \
     } while(0)
 
-#define LABEL(level, path, text, mark) \
-    do { \
-        char buf_[32]; \
+#define LABEL(level, path, text, mark)                                      \
+    do {                                                                    \
+        char buf_[32];                                                      \
         bool m_ = acacia_degree_label((level), (path), buf_, sizeof(buf_)); \
-        if(strcmp(buf_, (text)) != 0 || m_ != (mark)) { \
-            printf("%s:%d: label(%d,%d) got \"%s\"/%d, want \"%s\"/%d\n", __FILE__, __LINE__, \
-                   (int)(level), (int)(path), buf_, (int)m_, (text), (int)(mark)); \
-            failures++; \
-        } \
+        if(strcmp(buf_, (text)) != 0 || m_ != (mark)) {                     \
+            printf(                                                         \
+                "%s:%d: label(%d,%d) got \"%s\"/%d, want \"%s\"/%d\n",      \
+                __FILE__,                                                   \
+                __LINE__,                                                   \
+                (int)(level),                                               \
+                (int)(path),                                                \
+                buf_,                                                       \
+                (int)m_,                                                    \
+                (text),                                                     \
+                (int)(mark));                                               \
+            failures++;                                                     \
+        }                                                                   \
     } while(0)
 
-static const unsigned long momentum[] = {100,  200,  300,  450,  600,  750,  950,  1150, 1350, 1600,
-                                         1850, 2100, 2400, 2700, 3000, 3350, 3700, 4050, 4450, 4850,
-                                         5250, 5700, 6150, 6600, 7100, 7600, 8100, 8650, 9999};
+static const unsigned long momentum[] = {100,  200,  300,  450,  600,  750,  950,  1150,
+                                         1350, 1600, 1850, 2100, 2400, 2700, 3000, 3350,
+                                         3700, 4050, 4450, 4850, 5250, 5700, 6150, 6600,
+                                         7100, 7600, 8100, 8650, 9999};
 
 // Fake font for the wrap tests: every character is 6 pixels wide.
 static size_t width6(void* ctx, const char* text) {
@@ -44,12 +58,12 @@ static size_t width6(void* ctx, const char* text) {
     return strlen(text) * 6;
 }
 
-#define WRAP(input, max_width, expected) \
-    do { \
-        char buf_[64]; \
-        strcpy(buf_, (input)); \
+#define WRAP(input, max_width, expected)                    \
+    do {                                                    \
+        char buf_[64];                                      \
+        strcpy(buf_, (input));                              \
         acacia_wrap_words(buf_, width6, NULL, (max_width)); \
-        STR(buf_, (expected)); \
+        STR(buf_, (expected));                              \
     } while(0)
 
 int main(void) {
@@ -106,7 +120,8 @@ int main(void) {
             if(name) {
                 CHECK(strlen(name) > 0);
                 CHECK(strlen(name) <= ACACIA_NAME_MAX_LEN);
-                for(const char* c = name; *c; c++) CHECK((unsigned char)*c < 0x80);
+                for(const char* c = name; *c; c++)
+                    CHECK((unsigned char)*c < 0x80);
             }
         }
     }
@@ -115,11 +130,15 @@ int main(void) {
     WRAP("", 60, "");
     WRAP("Short", 60, "Short");
     WRAP("Knight of the Square", 60, "Knight of\nthe Square");
-    WRAP("Knight of the Square and Compass Bumper Sticker", 60,
-         "Knight of\nthe Square\nand\nCompass\nBumper\nSticker");
+    WRAP(
+        "Knight of the Square and Compass Bumper Sticker",
+        60,
+        "Knight of\nthe Square\nand\nCompass\nBumper\nSticker");
     WRAP("Supercalifragilistic word", 60, "Supercalifragilistic\nword");
-    WRAP("Knight of the Square and Compass Bumper Sticker", 120,
-         "Knight of the Square\nand Compass Bumper\nSticker");
+    WRAP(
+        "Knight of the Square and Compass Bumper Sticker",
+        120,
+        "Knight of the Square\nand Compass Bumper\nSticker");
 
     // thresholds
     static const uint32_t levels[] = ACACIA_DOLPHIN_LEVELS;

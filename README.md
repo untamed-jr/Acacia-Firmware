@@ -10,6 +10,7 @@
 [![CI](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 [Download](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
 
@@ -153,6 +154,7 @@ firmware/tests/               Host unit tests for the degree tables and the app 
 docs/firmware-device-check.md Checklist to run on a Flipper after flashing a new build
 docs/preview/                 Images and GIFs used in this README
 .github/workflows/            CI build and the release pipeline
+format.sh                     Formats the repository (Ruff, clang-format, shfmt, Prettier); --check is what CI runs
 ```
 
 The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in code, so changes are reviewable and every build is reproducible.
@@ -196,10 +198,16 @@ To publish a release:
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading. Markdown, YAML and JSON files are formatted with [Prettier](https://prettier.io); CI checks them, and this fixes them:
+Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading. Code is formatted automatically, and CI checks it: Python with [Ruff](https://docs.astral.sh/ruff/), C with clang-format (using Momentum's style, so Acacia's files match the code around them), shell scripts with [shfmt](https://github.com/mvdan/sh), and Markdown, YAML and JSON with [Prettier](https://prettier.io). Install the pinned versions once (Prettier also needs Node.js):
 
 ```bash
-npx prettier@3.10.2 --write .
+pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0
+```
+
+Then format everything before you commit:
+
+```bash
+bash format.sh
 ```
 
 ## License

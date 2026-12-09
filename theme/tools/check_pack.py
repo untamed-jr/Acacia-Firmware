@@ -4,6 +4,7 @@
 Checks every manifest entry has its folder, meta.txt is consistent (frame counts, frame order,
 bubble timing), and every .bm/.bmx/animated icon decodes to the right number of bytes.
 """
+
 import pathlib
 import re
 import struct
@@ -25,7 +26,7 @@ def decode_bm(data, w, h, where):
         got = len(data) - 1
     elif data[:2] == b"\x01\x00":
         n = data[2] | (data[3] << 8)
-        raw = heatshrink2.decompress(bytes(data[4:4 + n]), window_sz2=8, lookahead_sz2=4)
+        raw = heatshrink2.decompress(bytes(data[4 : 4 + n]), window_sz2=8, lookahead_sz2=4)
         got = len(raw)
     else:
         err(f"{where}: unknown .bm header {data[:2]!r}")
