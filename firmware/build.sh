@@ -138,7 +138,7 @@ build_apps() {
             commit_tree
             return
         fi
-        [ "$rc" = 3 ] || die "acacia_apps.py prune failed"
+        [ "$rc" = 3 ] || die "acacia_apps.py prune stopped the build (see above and $log)"
     done
     die "imported apps were still being replaced after 3 build rounds (see $log)"
 }

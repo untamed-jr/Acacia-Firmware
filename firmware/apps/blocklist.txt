@@ -7,3 +7,4 @@
 # whose name or description says jam, jammer or jamming.
 unleashed:bad_usb  # duplicate of Momentum's built-in Bad KB (same app, renamed)
 roguemaster:xremote  # same app as Momentum's XRemote (flipper_xremote), but its app ID clashes with Momentum's Cross Remote and would hide it
+roguemaster:pingequa_rf_toolkit  # PINGEQUA RF Lab: its jammer mode was renamed "signal generator" (views/jammer_view.c, README: "NRF24 jammer")

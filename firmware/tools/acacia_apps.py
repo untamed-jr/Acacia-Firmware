@@ -27,9 +27,16 @@ MOMENTUM_DIRS = ["services", "main", "settings", "system", "debug", "external", 
 SOURCE_DIRS = {"unleashed": ["main", "system", "examples"], "roguemaster": ["external", "main", "system"]}
 DROP_LIMIT = 0.25
 TGZ_LIMIT = 209_715_200  # 200 MB
-JAMMER = re.compile(r"\b(jam|jammer|jamming)\b", re.IGNORECASE)
+# "jammer" and "jamming" anywhere (WiFiJammer), "jam"/"jams" as a word (nrf24_jam, Jams 2.4GHz), "disrupt".
+JAMMER = re.compile(r"jammer|jamming|(?<![a-z])jams?(?![a-z])|disrupt", re.IGNORECASE)
 # Apps that watch for jamming (detectors, watchdogs) mention it too but do not jam.
-DETECTOR = re.compile(r"\b(detect\w*|watchdog|alerts?)\b", re.IGNORECASE)
+DETECTOR = re.compile(r"detect|watchdog", re.IGNORECASE)
+# fbt refuses app IDs outside this pattern; Momentum uses that to switch apps off (".cli_gui").
+FBT_APPID = re.compile(r"^[a-z0-9_]+$")
+# Momentum folders whose apps are not part of a release build, so an import may replace them.
+REPLACEABLE_DIRS = {"external", "debug", "examples"}
+# If more apps than this fail in one round without a single error line, fbt itself stopped.
+SILENT_FAILURE_LIMIT = 20
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_STATE = REPO / "firmware" / "work" / "acacia-apps.json"
 
@@ -88,9 +95,18 @@ def _field(block, name):
     return m.group(1) if m else ""
 
 
+def _shared_args(text, name):
+    """A dict passed as **name, rewritten as keyword arguments so _field can read it."""
+    m = re.search(rf"^{name}\s*=\s*\{{(.*?)^\}}", text, re.MULTILINE | re.DOTALL)
+    if not m:
+        return ""
+    return re.sub(r'"(\w+)"\s*:', r"\1=", m.group(1))
+
+
 def parse_manifest(text):
     apps = []
     for block in re.split(r"(?<![\w.])App\(", text)[1:]:
+        block = block + "".join(_shared_args(text, n) for n in re.findall(r"\*\*(\w+)", block))
         appid = _field(block, "appid")
         if not appid:
             continue
@@ -133,8 +149,8 @@ def parse_version(raw):
     return tuple(int(p) for p in parts)
 
 
-def is_jammer(app):
-    text = f"{app.name}\n{app.description}"
+def is_jammer(app, folder=""):
+    text = f"{app.appid}\n{folder}\n{app.name}\n{app.description}"
     return bool(JAMMER.search(text)) and not DETECTOR.search(text)
 
 
@@ -156,7 +172,9 @@ def load_list(path):
 
 # ------------------------------------------------------------------ scanning and ranking
 
-def scan(root, source, subdirs):
+def scan(root, source, subdirs, skipped=None):
+    """Candidates under root/applications/<subdirs>. Manifests whose app type can't be read
+    are added to skipped (when given) so the report can list them."""
     cands = []
     for sub in subdirs:
         base = pathlib.Path(root, "applications", sub)
@@ -170,6 +188,9 @@ def scan(root, source, subdirs):
             if not apps:
                 continue
             if source != "momentum" and not any(a.apptype in FAP_TYPES for a in apps):
+                if skipped is not None and any(not a.apptype for a in apps):
+                    skipped.append({"source": source, "appid": apps[0].appid, "name": apps[0].name,
+                                    "reason": "manifest not understood (app type not found)"})
                 continue
             cands.append(Candidate(source, entry, apps))
     return cands
@@ -225,7 +246,7 @@ def _pinned(c, group):
     """A Momentum copy that must not be replaced."""
     if c.source != "momentum":
         return False
-    if c.referenced or not c.rel.startswith("external/") or c.rel.count("/") != 1:
+    if c.referenced or c.rel.split("/")[0] not in REPLACEABLE_DIRS or c.rel.count("/") != 1:
         return True
     others = set().union(*(o.match_keys() for o in group if o.source != "momentum")) if group else set()
     for app in c.apps:
@@ -241,6 +262,22 @@ def _superseded(c, group):
     return any(
         o is not c and norm_url(o.main.weburl) == url and o.main.version is not None
         and o.main.version > c.main.version
+        for o in group
+    )
+
+
+def _unloadable(c):
+    """A Momentum copy that never reaches a release package: fbt refuses its app ID
+    (Momentum's way of switching an app off), or it is a debug or example app."""
+    return c.source == "momentum" and (
+        not FBT_APPID.match(c.main.appid) or c.rel.split("/")[0] in ("debug", "examples"))
+
+
+def _supersedes_momentum(c, group):
+    url = norm_url(c.main.weburl)
+    return bool(url) and c.main.version is not None and any(
+        o.source == "momentum" and norm_url(o.main.weburl) == url
+        and o.main.version is not None and c.main.version > o.main.version
         for o in group
     )
 
@@ -263,10 +300,11 @@ def rank(group, failed, overrides):
         return c.source == source and any(a.appid == appid for a in c.apps)
 
     return sorted(group, key=lambda c: (
-        0 if _pinned(c, group) else 1,
-        1 if c.key in failed else 0,
+        0 if _pinned(c, group) and not _unloadable(c) else 1,
+        1 if c.key in failed or _unloadable(c) else 0,
         0 if is_target(c) else 1,
         1 if _superseded(c, group) else 0,
+        0 if _supersedes_momentum(c, group) else 1,
         SOURCES.index(c.source),
         c.dest_name,
     ))
@@ -276,8 +314,10 @@ def explain(ranked, failed, overrides):
     w = ranked[0]
     if len(ranked) == 1:
         return "only copy"
-    if _pinned(w, ranked):
+    if _pinned(w, ranked) and not _unloadable(w):
         return "Momentum's copy is kept (built in, used by other Momentum code, or its folder holds other apps)"
+    if any(_unloadable(c) for c in ranked[1:]):
+        return "Momentum's copy is not in its release package (switched off, or a debug or example app)"
     if any(c.key in failed for c in ranked):
         reason = "next-best copy after a build failure"
     elif _override_target(ranked, overrides):
@@ -341,6 +381,7 @@ def cmd_import(args):
         "overrides": overrides,
         "groups": [],
         "blocked": [],
+        "skipped": [],
     }
     shutil.rmtree(state["held_root"], ignore_errors=True)
 
@@ -349,9 +390,9 @@ def cmd_import(args):
     for c in cands:
         c.referenced = c.rel.startswith("external/") and c.folder.name in used
     for source, root in (("unleashed", args.unleashed), ("roguemaster", args.roguemaster)):
-        for c in scan(root, source, SOURCE_DIRS[source]):
+        for c in scan(root, source, SOURCE_DIRS[source], state["skipped"]):
             reason = blocklist.get(c.key, blocklist.get(f"*:{c.main.appid}"))
-            if reason is None and any(is_jammer(a) for a in c.apps):
+            if reason is None and any(is_jammer(a, c.folder.name) for a in c.apps):
                 reason = "jammer (its name or description says it jams)"
             if reason is not None:
                 state["blocked"].append({"source": source, "appid": c.main.appid, "name": c.main.name,
@@ -407,18 +448,26 @@ def cmd_prune(args):
     state = json.loads(state_path.read_text())
     log_lines = pathlib.Path(args.log).read_text(errors="replace").splitlines() if pathlib.Path(args.log).exists() else []
     changed = False
+    silent = 0
     for g in state["groups"]:
         if g["winner"] is None:
             continue  # every copy already failed; nothing of this group ships
         group = [_cand_from_json(d) for d in g["candidates"]]
         winner = next(c for c in group if c.key == g["winner"])
-        if winner.source == "momentum" or _fap_built(args.build_dir, winner.main.appid):
+        if winner.source == "momentum":
+            continue
+        # Built, but calls firmware functions this build doesn't export: it would not load
+        unresolved = [line.strip() for line in log_lines
+                      if f"/{winner.main.appid}.fap: app may not be runnable" in line]
+        if _fap_built(args.build_dir, winner.main.appid) and not unresolved:
             continue
         needle = f"applications_user/{winner.dest_name}/"
-        mentions = [line.strip() for line in log_lines if needle in line]
+        mentions = unresolved + [line.strip() for line in log_lines if needle in line]
         # Real errors first, then whatever else mentions the folder (compile lines)
         errors = [m for m in mentions if re.search(r"error|failed", m, re.IGNORECASE)]
         errors = (errors + [m for m in mentions if m not in errors])[:5]
+        if not errors:
+            silent += 1
         g["failures"].append({"key": winner.key, "name": winner.main.name,
                               "error": "\n".join(errors) or "no .fap was produced"})
         failed = {f["key"] for f in g["failures"]}
@@ -433,6 +482,10 @@ def cmd_prune(args):
             _apply_winner(state, g, winner, new)
         g["reason"] = explain(ranked, failed, state["overrides"])
         changed = True
+    if silent > SILENT_FAILURE_LIMIT:
+        print(f"acacia_apps: {silent} apps produced no .fap and no error line; "
+              "fbt seems to have stopped early (see the log)", file=sys.stderr)
+        return 2
     state["groups"] = [g for g in state["groups"] if g["winner"] is not None or g["failures"]]
     state_path.write_text(json.dumps(state, indent=1))
     return 3 if changed else 0
@@ -465,6 +518,7 @@ def cmd_report(args):
            f"- Momentum apps replaced by a better copy: {len(replaced)}",
            f"- Dropped because they did not build against Momentum: {len(failures)}",
            f"- Blocked: {len(state['blocked'])}",
+           f"- Not imported because the manifest could not be read: {len(state.get('skipped', []))}",
            f"- Duplicate groups resolved: {len(dupes)}", "",
            "## Shipped imports", ""]
     for g in sorted(shipped, key=lambda g: g["winner"]):
@@ -480,6 +534,9 @@ def cmd_report(args):
         out.append(f"- {f['key']} ({f['name']}): `{first}`")
     out += ["", "## Blocked", ""]
     for b in sorted(state["blocked"], key=lambda b: (b["source"], b["appid"])):
+        out.append(f"- {b['source']}:{b['appid']} ({b['name']}): {b['reason']}")
+    out += ["", "## Not imported (manifest not understood)", ""]
+    for b in sorted(state.get("skipped", []), key=lambda b: (b["source"], b["appid"])):
         out.append(f"- {b['source']}:{b['appid']} ({b['name']}): {b['reason']}")
 
     ok = True

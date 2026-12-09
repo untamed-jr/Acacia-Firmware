@@ -81,6 +81,30 @@ class ParsingTest(unittest.TestCase):
                                          "Detects sustained RF carrier waves indicating SubGHz jamming attacks")))
         self.assertFalse(A.is_jammer(app("Cerberus", "a passive Sub-GHz RF watchdog. Alerts on jamming")))
 
+    def test_is_jammer_catches_joined_words_ids_and_folders(self):
+        def app(name, description="", appid="x"):
+            return A.AppInfo(appid, "EXTERNAL", name, None, "", description)
+
+        self.assertTrue(A.is_jammer(app("WiFiJammer")))
+        self.assertTrue(A.is_jammer(app("RF Tool", "Jams 2.4GHz")))
+        self.assertTrue(A.is_jammer(app("RF Tool", appid="nrf24_jam")))
+        self.assertTrue(A.is_jammer(app("BT Tool", "disrupts Bluetooth")))
+        self.assertTrue(A.is_jammer(app("RF Lab", "signal generator"), folder="rf_jammer_lab"))
+        # An alert is not a detector: this one still jams
+        self.assertTrue(A.is_jammer(app("Jam radio and alert user")))
+        self.assertFalse(A.is_jammer(app("Pajama Party")))
+
+    def test_parse_manifest_reads_shared_argument_dicts(self):
+        text = (
+            'COMMON_ARGS = {\n    "apptype": FlipperAppType.EXTERNAL,\n'
+            '    "fap_weburl": "https://github.com/x/poa.git",\n    "fap_version": "1.0",\n}\n\n'
+            'App(\n    appid="poa",\n    name="Prince",\n    **COMMON_ARGS\n)\n'
+        )
+        apps = A.parse_manifest(text)
+        self.assertEqual(apps[0].apptype, "EXTERNAL")
+        self.assertEqual(apps[0].version, (1, 0))
+        self.assertEqual(apps[0].weburl, "https://github.com/x/poa.git")
+
 
 class GroupingTest(unittest.TestCase):
     def setUp(self):
@@ -159,6 +183,25 @@ class RankingTest(unittest.TestCase):
         r = cand(self.root / "r", "roguemaster", "applications/external/app2",
                  fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"))
         self.assertEqual(A.rank([m, r], set(), {"app": "roguemaster:app_rm"})[0], m)
+
+    def test_copy_that_supersedes_momentum_beats_unrelated_same_name(self):
+        m = cand(self.root / "m", "momentum", "applications/external/mine",
+                 fam("mine", "Mine Sweeper", version='"1.0"', weburl="https://github.com/x/mine"))
+        newer = cand(self.root / "r", "roguemaster", "applications/external/zz_mine",
+                     fam("mine", "Minesweeper Redux", version='"2.0"', weburl="https://github.com/x/mine"))
+        other = cand(self.root / "r", "roguemaster", "applications/external/aa_other",
+                     fam("other_mine", "Minesweeper", version='"9.0"', weburl="https://github.com/y/other"))
+        self.assertEqual(A.rank([m, other, newer], set(), {})[0], newer)
+
+    def test_momentum_copy_fbt_cannot_load_loses(self):
+        m = cand(self.root / "m", "momentum", "applications/external/cli_bridge", fam(".cli_gui", "CLI-GUI Bridge"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/cli_bridge", fam("cli_gui", "CLI-GUI Bridge"))
+        self.assertEqual(A.rank([m, r], set(), {})[0], r)
+
+    def test_momentum_debug_app_is_replaceable(self):
+        m = cand(self.root / "m", "momentum", "applications/debug/ccid_test", fam("ccid_test", "CCID Debug", apptype="DEBUG"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/ccid", fam("ccid_test", "CCID Emu"))
+        self.assertEqual(A.rank([m, r], set(), {})[0], r)
 
     def test_momentum_not_replaceable_when_folder_has_other_apps(self):
         m = cand(self.root / "m", "momentum", "applications/external/app",
@@ -311,3 +354,34 @@ class CliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+    def test_unresolved_firmware_symbols_count_as_failure(self):
+        write_app(self.rm, "applications/external/cerb", fam("cerberus", "Cerberus"))
+        self.run_import()
+        (self.build / ".extapps" / "cerberus.fap").write_bytes(b"fap")
+        log = self.build / "faps.log"
+        log.write_text("build/f7-firmware-C/.extapps/cerberus.impsyms: build/f7-firmware-C/.extapps/cerberus.fap: "
+                       "app may not be runnable. Symbols not resolved using firmware's API: {'f'}\n")
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
+        failure = json.loads(self.state.read_text())["groups"][0]["failures"][0]
+        self.assertIn("may not be runnable", failure["error"])
+        self.assertFalse((self.mntm / "applications_user/rm_external_cerb").exists())
+
+    def test_prune_stops_when_fbt_quit_early(self):
+        for i in range(25):
+            write_app(self.rm, f"applications/external/app{i}", fam(f"app{i}", f"App {i}"))
+        self.run_import()
+        log = self.build / "faps.log"
+        log.write_text("")  # fbt died before building anything
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 2)
+
+    def test_manifest_without_app_type_is_reported(self):
+        write_app(self.rm, "applications/external/odd", 'App(\n    appid="odd",\n    name="Odd",\n    **ARGS\n)\n')
+        self.run_import()
+        tgz = self.build / "pkg.tgz"
+        tgz.write_bytes(b"x")
+        out = self.build / "report.md"
+        self.run_cli("report", "--out", str(out), "--tgz", str(tgz))
+        self.assertIn("roguemaster:odd (Odd): manifest not understood", out.read_text())
