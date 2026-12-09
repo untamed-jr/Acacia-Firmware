@@ -1,0 +1,463 @@
+#!/usr/bin/env python3
+"""Import extra apps from Unleashed and RogueMaster into the Momentum tree.
+
+Every decision lives here, so it can be tested on a normal computer:
+
+  import  scan Momentum and both sources, drop blocklisted apps and radio jammers,
+          group duplicates, copy each group's winner into applications_user/
+  prune   after an fbt build round, drop imported apps that produced no .fap and
+          fall back to the next-best copy (exit 3 when the tree changed)
+  report  write the apps report and apply the release gates (exit 1 on failure)
+
+Manifests (application.fam) are read with regular expressions, never executed.
+"""
+import argparse
+import dataclasses
+import json
+import pathlib
+import re
+import shutil
+import sys
+
+SOURCES = ("momentum", "unleashed", "roguemaster")
+PREFIX = {"unleashed": "unl", "roguemaster": "rm"}
+FAP_TYPES = {"EXTERNAL", "MENUEXTERNAL"}
+MOMENTUM_DIRS = ["services", "main", "settings", "system", "debug", "external", "examples", "drivers"]
+SOURCE_DIRS = {"unleashed": ["main", "system", "examples"], "roguemaster": ["external", "main", "system"]}
+DROP_LIMIT = 0.25
+TGZ_LIMIT = 209_715_200  # 200 MB
+JAMMER = re.compile(r"\b(jam|jammer|jamming)\b", re.IGNORECASE)
+REPO = pathlib.Path(__file__).resolve().parents[2]
+DEFAULT_STATE = REPO / "firmware" / "work" / "acacia-apps.json"
+
+
+@dataclasses.dataclass(frozen=True)
+class AppInfo:
+    appid: str
+    apptype: str
+    name: str
+    version: tuple | None
+    weburl: str
+    description: str
+
+
+@dataclasses.dataclass
+class Candidate:
+    source: str
+    folder: pathlib.Path
+    apps: list
+
+    @property
+    def main(self):
+        return next((a for a in self.apps if a.apptype in FAP_TYPES), self.apps[0])
+
+    @property
+    def key(self):
+        return f"{self.source}:{self.main.appid}"
+
+    @property
+    def rel(self):
+        """Path below the tree's applications/ folder, e.g. external/snake_game."""
+        parts = self.folder.parts
+        i = len(parts) - 1 - parts[::-1].index("applications")
+        return "/".join(parts[i + 1:])
+
+    @property
+    def dest_name(self):
+        if self.source == "momentum":
+            return self.folder.name
+        return f"{PREFIX[self.source]}_{self.rel.replace('/', '_')}"
+
+    def match_keys(self):
+        keys = set()
+        for app in self.apps:
+            keys.add(("id", app.appid))
+            if norm_name(app.name):
+                keys.add(("name", norm_name(app.name)))
+        return keys
+
+
+# ------------------------------------------------------------------ parsing
+
+def _field(block, name):
+    m = re.search(rf'\b{name}\s*=\s*"((?:[^"\\]|\\.)*)"', block)
+    return m.group(1) if m else ""
+
+
+def parse_manifest(text):
+    apps = []
+    for block in re.split(r"(?<![\w.])App\(", text)[1:]:
+        appid = _field(block, "appid")
+        if not appid:
+            continue
+        apptype = re.search(r"apptype\s*=\s*FlipperAppType\.(\w+)", block)
+        version = re.search(r'fap_version\s*=\s*(?:"([^"]*)"|\(([^)]*)\))', block)
+        raw = None
+        if version:
+            raw = version.group(1) if version.group(1) is not None else version.group(2).replace(",", ".").replace(" ", "")
+        apps.append(AppInfo(
+            appid=appid,
+            apptype=apptype.group(1) if apptype else "",
+            name=_field(block, "name"),
+            version=parse_version(raw),
+            weburl=_field(block, "fap_weburl"),
+            description=_field(block, "fap_description"),
+        ))
+    return apps
+
+
+def norm_name(name):
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+def norm_url(url):
+    url = (url or "").strip().lower().replace("http://", "https://", 1)
+    url = url.rstrip("/")
+    if url.endswith(".git"):
+        url = url[:-4]
+    return url.rstrip("/")
+
+
+def parse_version(raw):
+    if raw is None:
+        return None
+    if isinstance(raw, (tuple, list)):
+        return tuple(raw) if raw and all(isinstance(p, int) for p in raw) else None
+    parts = str(raw).strip().split(".")
+    if not parts or not all(p.isdigit() for p in parts):
+        return None
+    return tuple(int(p) for p in parts)
+
+
+def is_jammer(app):
+    return bool(JAMMER.search(app.name) or JAMMER.search(app.description))
+
+
+def load_list(path):
+    """Blocklist lines: 'source:appid  # reason'. Overrides lines: 'appid = source:appid'."""
+    entries = {}
+    for line in pathlib.Path(path).read_text().splitlines():
+        content, _, comment = line.partition("#")
+        content = content.strip()
+        if not content:
+            continue
+        if "=" in content:
+            key, _, value = content.partition("=")
+            entries[key.strip()] = value.strip()
+        else:
+            entries[content] = comment.strip()
+    return entries
+
+
+# ------------------------------------------------------------------ scanning and ranking
+
+def scan(root, source, subdirs):
+    cands = []
+    for sub in subdirs:
+        base = pathlib.Path(root, "applications", sub)
+        if not base.is_dir():
+            continue
+        for entry in sorted(base.iterdir()):
+            manifest = entry / "application.fam"
+            if entry.name.startswith(".") or not manifest.is_file():
+                continue
+            apps = parse_manifest(manifest.read_text(errors="replace"))
+            if not apps:
+                continue
+            if source != "momentum" and not any(a.apptype in FAP_TYPES for a in apps):
+                continue
+            cands.append(Candidate(source, entry, apps))
+    return cands
+
+
+def group_duplicates(cands):
+    parent = list(range(len(cands)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    owner = {}
+    for i, c in enumerate(cands):
+        for k in c.match_keys():
+            if k in owner:
+                parent[find(i)] = find(owner[k])
+            else:
+                owner[k] = i
+    groups = {}
+    for i, c in enumerate(cands):
+        groups.setdefault(find(i), []).append(c)
+    return list(groups.values())
+
+
+def _pinned(c, group):
+    """A Momentum copy that must not be replaced."""
+    if c.source != "momentum":
+        return False
+    if not c.rel.startswith("external/") or c.rel.count("/") != 1:
+        return True
+    others = set().union(*(o.match_keys() for o in group if o.source != "momentum")) if group else set()
+    for app in c.apps:
+        if ("id", app.appid) not in others and ("name", norm_name(app.name)) not in others:
+            return True
+    return False
+
+
+def _superseded(c, group):
+    url = norm_url(c.main.weburl)
+    if not url or c.main.version is None:
+        return False
+    return any(
+        o is not c and norm_url(o.main.weburl) == url and o.main.version is not None
+        and o.main.version > c.main.version
+        for o in group
+    )
+
+
+def _override_target(group, overrides):
+    for c in group:
+        for app in c.apps:
+            if app.appid in overrides:
+                return overrides[app.appid]
+    return None
+
+
+def rank(group, failed, overrides):
+    target = _override_target(group, overrides)
+
+    def is_target(c):
+        if not target:
+            return False
+        source, _, appid = target.partition(":")
+        return c.source == source and any(a.appid == appid for a in c.apps)
+
+    return sorted(group, key=lambda c: (
+        0 if _pinned(c, group) else 1,
+        1 if c.key in failed else 0,
+        0 if is_target(c) else 1,
+        1 if _superseded(c, group) else 0,
+        SOURCES.index(c.source),
+        c.dest_name,
+    ))
+
+
+def explain(ranked, failed, overrides):
+    w = ranked[0]
+    if len(ranked) == 1:
+        return "only copy"
+    if _pinned(w, ranked):
+        return "Momentum's copy is kept (built in, or its folder holds other apps)"
+    if any(c.key in failed for c in ranked):
+        reason = "next-best copy after a build failure"
+    elif _override_target(ranked, overrides):
+        reason = "overrides.txt"
+    elif any(_superseded(c, ranked) for c in ranked[1:]):
+        reason = "newer version of the same project"
+    else:
+        reason = "source order (Momentum, Unleashed, RogueMaster)"
+    return reason
+
+
+def drop_ratio_ok(imported, dropped, limit=DROP_LIMIT):
+    return imported == 0 or dropped / imported <= limit
+
+
+# ------------------------------------------------------------------ state
+
+def _cand_to_json(c):
+    return {"source": c.source, "folder": str(c.folder), "apps": [dataclasses.asdict(a) for a in c.apps]}
+
+
+def _cand_from_json(d):
+    apps = [AppInfo(**{**a, "version": tuple(a["version"]) if a["version"] else None}) for a in d["apps"]]
+    return Candidate(d["source"], pathlib.Path(d["folder"]), apps)
+
+
+def _held_path(state, c):
+    return pathlib.Path(state["held_root"], c.rel.replace("/", "__"))
+
+
+def _apply_winner(state, group_state, old, new):
+    """Move folders in the Momentum tree from the old winner to the new one."""
+    user = pathlib.Path(state["momentum_root"], "applications_user")
+    group = [_cand_from_json(d) for d in group_state["candidates"]]
+    if old is not None and old.source != "momentum":
+        shutil.rmtree(user / old.dest_name, ignore_errors=True)
+    if new.source == "momentum":
+        for c in group:
+            held = _held_path(state, c)
+            if c.source == "momentum" and held.exists():
+                shutil.move(str(held), str(c.folder))
+    else:
+        shutil.copytree(new.folder, user / new.dest_name)
+        for c in group:
+            if c.source == "momentum" and c.folder.exists():
+                held = _held_path(state, c)
+                held.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(c.folder), str(held))
+    group_state["winner"] = new.key
+
+
+def cmd_import(args):
+    state_path = pathlib.Path(args.state)
+    momentum = pathlib.Path(args.momentum)
+    blocklist = load_list(args.blocklist)
+    overrides = load_list(args.overrides)
+    state = {
+        "momentum_root": str(momentum),
+        "held_root": str(momentum.parent / "acacia-apps-held"),
+        "overrides": overrides,
+        "groups": [],
+        "blocked": [],
+    }
+    shutil.rmtree(state["held_root"], ignore_errors=True)
+
+    cands = scan(momentum, "momentum", MOMENTUM_DIRS)
+    for source, root in (("unleashed", args.unleashed), ("roguemaster", args.roguemaster)):
+        for c in scan(root, source, SOURCE_DIRS[source]):
+            reason = blocklist.get(c.key, blocklist.get(f"*:{c.main.appid}"))
+            if reason is None and any(is_jammer(a) for a in c.apps):
+                reason = "radio jammer (its name or description says it jams)"
+            if reason is not None:
+                state["blocked"].append({"source": source, "appid": c.main.appid, "name": c.main.name,
+                                         "reason": reason or "blocklist.txt"})
+                continue
+            cands.append(c)
+
+    for group in group_duplicates(cands):
+        if all(c.source == "momentum" for c in group):
+            continue
+        ranked = rank(group, set(), overrides)
+        group_state = {"candidates": [_cand_to_json(c) for c in ranked], "winner": None,
+                       "reason": explain(ranked, set(), overrides), "failures": []}
+        if ranked[0].source == "momentum":
+            group_state["winner"] = ranked[0].key
+        else:
+            _apply_winner(state, group_state, None, ranked[0])
+        state["groups"].append(group_state)
+
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, indent=1))
+    imported = sum(1 for g in state["groups"] if not g["winner"].startswith("momentum:"))
+    print(f"acacia_apps: {imported} apps imported, {len(state['blocked'])} blocked, "
+          f"{len(state['groups'])} groups")
+    return 0
+
+
+def _fap_built(build_dir, appid):
+    return any(pathlib.Path(build_dir, ".extapps").rglob(f"{appid}.fap"))
+
+
+def cmd_prune(args):
+    state_path = pathlib.Path(args.state)
+    state = json.loads(state_path.read_text())
+    log_lines = pathlib.Path(args.log).read_text(errors="replace").splitlines() if pathlib.Path(args.log).exists() else []
+    changed = False
+    for g in state["groups"]:
+        group = [_cand_from_json(d) for d in g["candidates"]]
+        winner = next(c for c in group if c.key == g["winner"])
+        if winner.source == "momentum" or _fap_built(args.build_dir, winner.main.appid):
+            continue
+        needle = f"applications_user/{winner.dest_name}/"
+        errors = [line.strip() for line in log_lines if needle in line][:5]
+        g["failures"].append({"key": winner.key, "name": winner.main.name,
+                              "error": "\n".join(errors) or "no .fap was produced"})
+        failed = {f["key"] for f in g["failures"]}
+        ranked = rank(group, failed, state["overrides"])
+        new = ranked[0]
+        if new.key in failed:
+            # Every copy failed: nothing of this group ships.
+            shutil.rmtree(pathlib.Path(state["momentum_root"], "applications_user", winner.dest_name),
+                          ignore_errors=True)
+            g["winner"] = None
+        else:
+            _apply_winner(state, g, winner, new)
+        g["reason"] = explain(ranked, failed, state["overrides"])
+        changed = True
+    state["groups"] = [g for g in state["groups"] if g["winner"] is not None or g["failures"]]
+    state_path.write_text(json.dumps(state, indent=1))
+    return 3 if changed else 0
+
+
+# ------------------------------------------------------------------ report
+
+def cmd_report(args):
+    state = json.loads(pathlib.Path(args.state).read_text())
+    groups = state["groups"]
+    shipped = [g for g in groups if g["winner"] and not g["winner"].startswith("momentum:")]
+    failures = [f for g in groups for f in g["failures"]]
+    attempted = len(shipped) + len(failures)
+    replaced = [g for g in shipped if any(c["source"] == "momentum" for c in g["candidates"])]
+    dupes = [g for g in groups if len(g["candidates"]) > 1]
+
+    def main_of(d):
+        return next((a for a in d["apps"] if a["apptype"] in FAP_TYPES), d["apps"][0])
+
+    def key_of(d):
+        return f"{d['source']}:{main_of(d)['appid']}"
+
+    def label(d):
+        main = main_of(d)
+        version = ".".join(map(str, main["version"])) if main["version"] else "?"
+        return f"{d['source']}:{main['appid']} ({main['name']}, v{version})"
+
+    out = ["# Acacia extra apps report", "",
+           f"- Imported and shipped: {len(shipped)}",
+           f"- Momentum apps replaced by a better copy: {len(replaced)}",
+           f"- Dropped because they did not build against Momentum: {len(failures)}",
+           f"- Blocked: {len(state['blocked'])}",
+           f"- Duplicate groups resolved: {len(dupes)}", "",
+           "## Shipped imports", ""]
+    for g in sorted(shipped, key=lambda g: g["winner"]):
+        w = next(d for d in g["candidates"] if key_of(d) == g["winner"])
+        out.append(f"- {label(w)}")
+    out += ["", "## Duplicates", ""]
+    for g in sorted(dupes, key=lambda g: g["winner"] or ""):
+        others = ", ".join(label(d) for d in g["candidates"] if key_of(d) != g["winner"])
+        out.append(f"- **{g['winner'] or 'none (every copy failed)'}** — {g['reason']}; over {others}")
+    out += ["", "## Dropped (did not build)", ""]
+    for f in sorted(failures, key=lambda f: f["key"]):
+        first = f["error"].splitlines()[0] if f["error"] else ""
+        out.append(f"- {f['key']} ({f['name']}): `{first}`")
+    out += ["", "## Blocked", ""]
+    for b in sorted(state["blocked"], key=lambda b: (b["source"], b["appid"])):
+        out.append(f"- {b['source']}:{b['appid']} ({b['name']}): {b['reason']}")
+
+    ok = True
+    if not drop_ratio_ok(attempted, len(failures)):
+        print(f"acacia_apps: {len(failures)} of {attempted} imported apps failed to build "
+              f"(limit {int(DROP_LIMIT * 100)}%)", file=sys.stderr)
+        ok = False
+    if args.tgz:
+        size = pathlib.Path(args.tgz).stat().st_size
+        out[2:2] = [f"- Update package size: {size / 1_048_576:.1f} MB"]
+        if size > TGZ_LIMIT:
+            print(f"acacia_apps: update package is {size} bytes (limit {TGZ_LIMIT})", file=sys.stderr)
+            ok = False
+    pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    pathlib.Path(args.out).write_text("\n".join(out) + "\n")
+    return 0 if ok else 1
+
+
+def main(argv=None):
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--state", default=str(DEFAULT_STATE))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("import", parents=[common])
+    for opt in ("--momentum", "--unleashed", "--roguemaster", "--blocklist", "--overrides"):
+        p.add_argument(opt, required=True)
+    p = sub.add_parser("prune", parents=[common])
+    p.add_argument("--build-dir", required=True)
+    p.add_argument("--log", required=True)
+    p = sub.add_parser("report", parents=[common])
+    p.add_argument("--out", required=True)
+    p.add_argument("--tgz")
+    args = parser.parse_args(argv)
+    return {"import": cmd_import, "prune": cmd_prune, "report": cmd_report}[args.command](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

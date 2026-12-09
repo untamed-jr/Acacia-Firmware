@@ -1,0 +1,261 @@
+"""Host tests for firmware/tools/acacia_apps.py (the extra-apps import tool)."""
+import contextlib
+import io
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
+
+import acacia_apps as A  # noqa: E402
+
+
+def fam(appid, name, apptype="EXTERNAL", version=None, weburl="", description=""):
+    lines = [
+        "App(",
+        f'    appid="{appid}",',
+        f'    name="{name}",',
+        f"    apptype=FlipperAppType.{apptype},",
+    ]
+    if version is not None:
+        lines.append(f"    fap_version={version},")
+    if weburl:
+        lines.append(f'    fap_weburl="{weburl}",')
+    if description:
+        lines.append(f'    fap_description="{description}",')
+    lines.append(")")
+    return "\n".join(lines) + "\n"
+
+
+def write_app(root, rel, *fams):
+    folder = pathlib.Path(root, rel)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "application.fam").write_text("\n".join(fams))
+    (folder / "main.c").write_text("int main(void) { return 0; }\n")
+    return folder
+
+
+def cand(root, source, rel, *fams):
+    folder = write_app(root, rel, *fams)
+    return A.Candidate(source, folder, A.parse_manifest((folder / "application.fam").read_text()))
+
+
+class ParsingTest(unittest.TestCase):
+    def test_parse_manifest_reads_fields(self):
+        text = fam("a", "Alpha", version='"1.2"', weburl="https://x/a", description="d") + fam(
+            "b", "Beta", apptype="PLUGIN", version="(1, 2)"
+        )
+        apps = A.parse_manifest(text)
+        self.assertEqual([a.appid for a in apps], ["a", "b"])
+        self.assertEqual(apps[0].apptype, "EXTERNAL")
+        self.assertEqual(apps[1].apptype, "PLUGIN")
+        self.assertEqual(apps[0].name, "Alpha")
+        self.assertEqual(apps[0].version, (1, 2))
+        self.assertEqual(apps[1].version, (1, 2))
+        self.assertEqual(apps[0].weburl, "https://x/a")
+        self.assertEqual(apps[0].description, "d")
+
+    def test_norm_name(self):
+        self.assertEqual(A.norm_name("4 In A Row"), "4inarow")
+        self.assertEqual(A.norm_name("4-in-a-row"), "4inarow")
+
+    def test_parse_version(self):
+        self.assertEqual(A.parse_version("1.10"), (1, 10))
+        self.assertGreater(A.parse_version("1.10"), A.parse_version("1.9"))
+        self.assertEqual(A.parse_version((2, 0)), (2, 0))
+        for raw in ("1.2b", "v2", "", None):
+            self.assertIsNone(A.parse_version(raw))
+
+    def test_is_jammer(self):
+        def app(name, description=""):
+            return A.AppInfo("x", "EXTERNAL", name, None, "", description)
+
+        self.assertTrue(A.is_jammer(app("FZ nRF24 Jammer")))
+        self.assertTrue(A.is_jammer(app("Radio Tool", "jamming Wi-Fi")))
+        self.assertFalse(A.is_jammer(app("Jamboree")))
+        self.assertFalse(A.is_jammer(app("Pyjama")))
+
+
+class GroupingTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_groups_by_appid_and_by_name(self):
+        m = cand(self.root / "m", "momentum", "applications/external/4inrow", fam("4inrow", "4 In A Row"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/four", fam("4_in_a_row", "4 In A Row"))
+        o = cand(self.root / "r", "roguemaster", "applications/external/other", fam("other", "Other"))
+        groups = A.group_duplicates([m, r, o])
+        sizes = sorted(len(g) for g in groups)
+        self.assertEqual(sizes, [1, 2])
+        pair = next(g for g in groups if len(g) == 2)
+        self.assertEqual({c.source for c in pair}, {"momentum", "roguemaster"})
+
+    def test_multi_app_folder_groups_all_ids(self):
+        r = cand(
+            self.root / "r", "roguemaster", "applications/external/a",
+            fam("a", "A App"), fam("a_plugin", "A Plugin", apptype="PLUGIN"),
+        )
+        m = cand(self.root / "m", "momentum", "applications/external/ap", fam("a_plugin", "Something"))
+        groups = A.group_duplicates([r, m])
+        self.assertEqual(len(groups), 1)
+
+    def test_destination_folders_are_unique(self):
+        u = cand(self.root / "u", "unleashed", "applications/system/snake_game", fam("snake", "Snake"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/snake_game", fam("snake2", "Snake 2"))
+        self.assertEqual(u.dest_name, "unl_system_snake_game")
+        self.assertEqual(r.dest_name, "rm_external_snake_game")
+
+
+class RankingTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def pair(self, m_version, r_version, m_url="https://github.com/x/app", r_url="https://github.com/x/app"):
+        m = cand(self.root / "m", "momentum", "applications/external/app",
+                 fam("app", "App", version=m_version, weburl=m_url))
+        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
+                 fam("app_rm", "App", version=r_version, weburl=r_url))
+        return m, r
+
+    def test_rank_same_weburl_higher_version_wins(self):
+        m, r = self.pair('"1.5"', '"2.0"', r_url="HTTP://github.com/x/app.git/")
+        self.assertEqual(A.rank([m, r], set(), {})[0], r)
+
+    def test_unparseable_versions_fall_back_to_source_order(self):
+        m, r = self.pair('"1.2b"', '"3"')
+        self.assertEqual(A.rank([m, r], set(), {})[0], m)
+
+    def test_rank_different_projects_source_order(self):
+        m = cand(self.root / "m", "momentum", "applications/external/app", fam("app", "App", version='"1.0"', weburl="https://a"))
+        u = cand(self.root / "u", "unleashed", "applications/system/app", fam("app", "App", version='"9.0"', weburl="https://b"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/app", fam("app", "App", version='"9.0"', weburl="https://c"))
+        self.assertEqual([c.source for c in A.rank([r, u, m], set(), {})], ["momentum", "unleashed", "roguemaster"])
+
+    def test_failed_ranks_last(self):
+        m, r = self.pair('"1.5"', '"2.0"')
+        self.assertEqual(A.rank([m, r], {"roguemaster:app_rm"}, {})[0], m)
+
+    def test_override_wins(self):
+        m, r = self.pair('"9.0"', '"1.0"')
+        self.assertEqual(A.rank([m, r], set(), {"app": "roguemaster:app_rm"})[0], r)
+
+    def test_momentum_not_replaceable_outside_external(self):
+        m = cand(self.root / "m", "momentum", "applications/system/app",
+                 fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
+                 fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"))
+        self.assertEqual(A.rank([m, r], set(), {"app": "roguemaster:app_rm"})[0], m)
+
+    def test_momentum_not_replaceable_when_folder_has_other_apps(self):
+        m = cand(self.root / "m", "momentum", "applications/external/app",
+                 fam("app", "App", version='"1.0"', weburl="https://github.com/x/app"),
+                 fam("lonely", "Lonely Tool"))
+        r = cand(self.root / "r", "roguemaster", "applications/external/app2",
+                 fam("app_rm", "App", version='"2.0"', weburl="https://github.com/x/app"))
+        self.assertEqual(A.rank([m, r], set(), {})[0], m)
+
+
+class CliTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = pathlib.Path(self.tmp.name)
+        self.mntm, self.unl, self.rm = t / "work" / "mntm", t / "unl", t / "rm"
+        for d in (self.mntm / "applications_user", self.unl / "applications", self.rm / "applications"):
+            d.mkdir(parents=True)
+        self.state = t / "state.json"
+        self.block = t / "blocklist.txt"
+        self.over = t / "overrides.txt"
+        self.block.write_text("# blocklist\n")
+        self.over.write_text("# overrides\n")
+        self.build = t / "build"
+        (self.build / ".extapps").mkdir(parents=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return A.main([*args, "--state", str(self.state)])
+
+    def run_import(self):
+        return self.run_cli(
+            "import", "--momentum", str(self.mntm), "--unleashed", str(self.unl),
+            "--roguemaster", str(self.rm), "--blocklist", str(self.block), "--overrides", str(self.over),
+        )
+
+    def test_fallback_restores_momentum(self):
+        write_app(self.mntm, "applications/external/four",
+                  fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"))
+        write_app(self.rm, "applications/external/four",
+                  fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"))
+        self.assertEqual(self.run_import(), 0)
+        self.assertFalse((self.mntm / "applications/external/four").exists())
+        self.assertTrue((self.mntm / "applications_user/rm_external_four").exists())
+
+        log = self.build / "faps.log"
+        log.write_text("applications_user/rm_external_four/main.c:1: error: boom\n")
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
+        self.assertTrue((self.mntm / "applications/external/four/application.fam").exists())
+        self.assertFalse((self.mntm / "applications_user/rm_external_four").exists())
+        state = json.loads(self.state.read_text())
+        failures = [f for g in state["groups"] for f in g["failures"]]
+        self.assertEqual(len(failures), 1)
+        self.assertIn("boom", failures[0]["error"])
+
+        # Nothing imported is left to fail: a second prune changes nothing
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 0)
+
+    def test_report_lists_decisions_and_gates(self):
+        write_app(self.mntm, "applications/external/four",
+                  fam("4inrow", "4 In A Row", version='"1.0"', weburl="https://github.com/x/four"))
+        write_app(self.rm, "applications/external/four",
+                  fam("4_in_a_row", "4 In A Row", version='"2.0"', weburl="https://github.com/x/four"))
+        write_app(self.rm, "applications/external/game", fam("game", "Game"))
+        write_app(self.rm, "applications/external/jam", fam("nrf_jam", "FZ nRF24 Jammer"))
+        self.run_import()
+        (self.build / ".extapps" / "game.fap").write_bytes(b"fap")
+        log = self.build / "faps.log"
+        log.write_text("applications_user/rm_external_four/main.c:1: error: boom\n")
+        self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log))
+        tgz = self.build / "pkg.tgz"
+        tgz.write_bytes(b"x" * 10)
+        out = self.build / "report.md"
+        # 1 of 2 imports failed: over the 25% limit
+        self.assertEqual(self.run_cli("report", "--out", str(out), "--tgz", str(tgz)), 1)
+        text = out.read_text()
+        self.assertIn("- Imported and shipped: 1", text)
+        self.assertIn("- Dropped because they did not build against Momentum: 1", text)
+        self.assertIn("roguemaster:game (Game, v?)", text)
+        self.assertIn("momentum:4inrow", text)
+        self.assertIn("error: boom", text)
+        self.assertIn("roguemaster:nrf_jam (FZ nRF24 Jammer): radio jammer", text)
+
+    def test_drop_ratio_gate(self):
+        self.assertTrue(A.drop_ratio_ok(100, 25))
+        self.assertFalse(A.drop_ratio_ok(100, 26))
+
+    def test_blocklist_and_jammer_rule(self):
+        write_app(self.rm, "applications/external/foo", fam("foo", "Foo"))
+        write_app(self.rm, "applications/external/jam", fam("nrf_jam", "FZ nRF24 Jammer"))
+        write_app(self.rm, "applications/external/ok", fam("ok", "Fine App"))
+        self.block.write_text("*:foo  # crashes on start\n")
+        self.assertEqual(self.run_import(), 0)
+        user = sorted(p.name for p in (self.mntm / "applications_user").iterdir())
+        self.assertEqual(user, ["rm_external_ok"])
+        blocked = {b["appid"]: b["reason"] for b in json.loads(self.state.read_text())["blocked"]}
+        self.assertEqual(blocked["foo"], "crashes on start")
+        self.assertIn("jammer", blocked["nrf_jam"])
+
+
+if __name__ == "__main__":
+    unittest.main()
