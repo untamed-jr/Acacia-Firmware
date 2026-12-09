@@ -33,6 +33,8 @@ jobs:
   firmware:
     runs-on: ubuntu-latest
     needs: host-tests
+    # Builds ~1,100 apps, more than once when imported apps fail and fall back
+    timeout-minutes: 120
     env:
       # fbt keeps its toolchain here instead of inside the Momentum checkout,
       # so the cache can be restored before build.sh clones Momentum.
@@ -47,6 +49,10 @@ jobs:
         with:
           path: .fbt-toolchain
           key: fbt-toolchain-${{ hashFiles('firmware/MOMENTUM_REF') }}
+      - uses: actions/cache@v4
+        with:
+          path: firmware/sources
+          key: app-sources-${{ hashFiles('firmware/UNLEASHED_REF', 'firmware/ROGUEMASTER_REF') }}
       - name: Build Acacia Firmware
         run: ACACIA_VERSION=acacia-dev bash firmware/build.sh build
       - uses: actions/upload-artifact@v4
