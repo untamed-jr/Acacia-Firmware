@@ -100,9 +100,7 @@ def dither(img, box, density=2, phase=0, mask=None):
         for x in range(max(0, x0), min(W, x1 + 1)):
             if mp is not None and not mp[x, y]:
                 continue
-            if density == 2 and (x + y + phase) % 2 == 0:
-                px[x, y] = INK
-            elif density == 4 and x % 2 == 0 and (y + phase) % 2 == 0:
+            if (density == 2 and (x + y + phase) % 2 == 0) or (density == 4 and x % 2 == 0 and (y + phase) % 2 == 0):
                 px[x, y] = INK
 
 

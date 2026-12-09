@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 
-import acacia_apps as A  # noqa: E402
+import acacia_apps as A
 
 
 def fam(appid, name, apptype="EXTERNAL", version=None, weburl="", description=""):

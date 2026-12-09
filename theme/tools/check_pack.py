@@ -37,7 +37,7 @@ def decode_bm(data, w, h, where):
 
 def check_anim(d):
     meta = (d / "meta.txt").read_text()
-    kv = dict(re.findall(r"^([A-Za-z ]+): (.*)$", meta, re.M))
+    kv = dict(re.findall(r"^([A-Za-z ]+): (.*)$", meta, re.MULTILINE))
     w, h = int(kv["Width"]), int(kv["Height"])
     P, Ac, C = int(kv["Passive frames"]), int(kv["Active frames"]), int(kv["Active cycles"])
     order = [int(x) for x in kv["Frames order"].split()]
@@ -62,7 +62,7 @@ def check_icons(icons):
         w, h = struct.unpack("<II", data[:8])
         decode_bm(data[8:], w, h, str(f.relative_to(icons)))
     for meta in icons.rglob("meta"):
-        w, h, fps, n = struct.unpack("<IIII", meta.read_bytes())
+        w, h, _fps, n = struct.unpack("<IIII", meta.read_bytes())
         frames = sorted(meta.parent.glob("frame_*.bm"))
         if len(frames) != n:
             err(f"{meta.parent.name}: meta says {n} frames, found {len(frames)}")
@@ -72,7 +72,7 @@ def check_icons(icons):
 
 def main():
     pack = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "theme" / "dist" / "Acacia"
-    names = re.findall(r"^Name: (.*)$", (pack / "Anims" / "manifest.txt").read_text(), re.M)
+    names = re.findall(r"^Name: (.*)$", (pack / "Anims" / "manifest.txt").read_text(), re.MULTILINE)
     for n in names:
         if not (pack / "Anims" / n / "meta.txt").is_file():
             err(f"manifest lists {n} but Anims/{n}/meta.txt is missing")

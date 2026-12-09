@@ -143,8 +143,7 @@ def norm_name(name):
 def norm_url(url):
     url = (url or "").strip().lower().replace("http://", "https://", 1)
     url = url.rstrip("/")
-    if url.endswith(".git"):
-        url = url[:-4]
+    url = url.removesuffix(".git")
     return url.rstrip("/")
 
 

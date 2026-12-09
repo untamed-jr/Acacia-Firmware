@@ -40,8 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0
-      - name: Ruff, clang-format, shfmt and Prettier
+      - run: pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0 shellcheck-py==0.11.0.1
+      - name: Format and lint (Ruff, clang-format, shfmt, ShellCheck, Prettier)
         run: bash format.sh --check
 
   firmware:

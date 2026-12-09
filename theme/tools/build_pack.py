@@ -11,7 +11,6 @@ Writes:
   docs/preview/              GIFs and PNGs used by the README
 """
 
-import io
 import math
 import pathlib
 import shutil
@@ -22,8 +21,8 @@ from PIL import Image, ImageDraw
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import acacia_art as A  # noqa: E402
-from acacia_art import INK, CLR, new  # noqa: E402
+import acacia_art as A
+from acacia_art import CLR, INK, new
 
 ROOT = HERE.parent.parent
 SRC = ROOT / "theme" / "source"
@@ -289,7 +288,7 @@ def anim_point_circle():
         tx, ty = cx + r * math.cos(math.radians(th)), cy + r * math.sin(math.radians(th))
         hx, hy = (cx + tx) / 2 - 6, (cy + ty) / 2 - 15
 
-        def comp(dd):
+        def comp(dd, tx=tx, ty=ty, hx=hx, hy=hy):
             dd.line([(cx, cy), (hx, hy)], fill=INK, width=2)
             dd.line([(tx, ty), (hx, hy)], fill=INK, width=2)
             dd.ellipse([hx - 2, hy - 2, hx + 2, hy + 2], fill=INK)

@@ -6,13 +6,20 @@
 
 **A Masonic firmware and theme for the Flipper Zero, built on Momentum.**
 
+<!-- Keep the Momentum badge in step with firmware/MOMENTUM_REF -->
+
 [![Latest release](https://img.shields.io/github/v/release/untamed-jr/Acacia-Firmware?label=release)](https://github.com/untamed-jr/Acacia-Firmware/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/untamed-jr/Acacia-Firmware/total)](https://github.com/untamed-jr/Acacia-Firmware/releases)
 [![CI](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/untamed-jr/Acacia-Firmware/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
+[![Platform: Flipper Zero](https://img.shields.io/badge/platform-Flipper_Zero-ff8200.svg)](https://flipperzero.one)
+[![Based on Momentum mntm-012](https://img.shields.io/badge/based_on-Momentum_mntm--012-8a2be2.svg)](https://github.com/Next-Flip/Momentum-Firmware/releases/tag/mntm-012)
+
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![code style: clang-format](https://img.shields.io/badge/code_style-clang--format-262d3a.svg)](https://clang.llvm.org/docs/ClangFormat.html)
 [![code style: shfmt](https://img.shields.io/badge/code_style-shfmt-00add8.svg)](https://github.com/mvdan/sh)
+[![linted with: ShellCheck](https://img.shields.io/badge/linted_with-ShellCheck-4eaa25.svg)](https://www.shellcheck.net)
+[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
 
 [Download](https://github.com/untamed-jr/Acacia-Firmware/releases/latest) · [Install](#installation) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap)
 
@@ -156,7 +163,7 @@ firmware/tests/               Host unit tests for the degree tables and the app 
 docs/firmware-device-check.md Checklist to run on a Flipper after flashing a new build
 docs/preview/                 Images and GIFs used in this README
 .github/workflows/            CI build and the release pipeline
-format.sh                     Formats the repository (Ruff, clang-format, shfmt, Prettier); --check is what CI runs
+format.sh                     Formats and lints the repository (Ruff, clang-format, shfmt, ShellCheck, Prettier); --check is what CI runs
 ```
 
 The Flipper screen is 128×64 pixels, one bit per pixel. All art is drawn in code, so changes are reviewable and every build is reproducible.
@@ -200,13 +207,13 @@ To publish a release:
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading. Code is formatted automatically, and CI checks it: Python with [Ruff](https://docs.astral.sh/ruff/), C with clang-format (using Momentum's style, so Acacia's files match the code around them), shell scripts with [shfmt](https://github.com/mvdan/sh), and Markdown, YAML and JSON with [Prettier](https://prettier.io). Install the pinned versions once (Prettier also needs Node.js):
+Issues and pull requests are welcome. Before opening a pull request, run `build_pack.py` and `check_pack.py` (theme) or `firmware/tests/run.sh` and `firmware/build.sh build` (firmware), and add a line to `CHANGELOG.md` under the right heading. Code is formatted and linted automatically, and CI checks it: Python with [Ruff](https://docs.astral.sh/ruff/) (formatter and linter), C with clang-format (using Momentum's style, so Acacia's files match the code around them), shell scripts with [shfmt](https://github.com/mvdan/sh) and [ShellCheck](https://www.shellcheck.net), and Markdown, YAML and JSON with [Prettier](https://prettier.io). Install the pinned versions once (Prettier also needs Node.js):
 
 ```bash
-pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0
+pip install ruff==0.17.6 clang-format==18.1.8 shfmt-py==4.3.0 shellcheck-py==0.11.0.1
 ```
 
-Then format everything before you commit:
+Then format and lint everything before you commit:
 
 ```bash
 bash format.sh
