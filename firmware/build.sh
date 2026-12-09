@@ -4,7 +4,8 @@
 # Unleashed and RogueMaster (commits in firmware/UNLEASHED_REF and firmware/ROGUEMASTER_REF).
 #
 #   bash firmware/build.sh prepare           reset the Momentum tree and apply Acacia
-#   bash firmware/build.sh build             prepare, then ./fbt updater_package
+#   bash firmware/build.sh build             prepare, build the apps (dropping what fails),
+#                                            then ./fbt updater_package and the apps report
 #   bash firmware/build.sh save-patch NAME   save uncommitted work-tree changes as the next patch
 #
 # ACACIA_VERSION names the build: acacia-NNN for releases, acacia-dev (default) otherwise.
@@ -103,8 +104,12 @@ commit_tree() {
 
 build() {
     prepare
+    build_apps
     echo ">> ./fbt updater_package"
     (cd "$work" && DIST_SUFFIX="$version" WORKFLOW_BRANCH_OR_TAG="$version" ./fbt updater_package)
+
+    git -C "$work" diff --quiet "$ref" -- targets/f7/api_symbols.csv \
+        || die "the firmware API changed (targets/f7/api_symbols.csv); imported apps must not change it"
 
     local out="$work/dist/f7-C"
     mkdir -p "$dist"
@@ -112,6 +117,29 @@ build() {
     rm -f "$dist/flipper-z-f7-update-$version.zip"
     (cd "$out" && zip -qr "$dist/flipper-z-f7-update-$version.zip" "f7-update-$version")
     echo ">> wrote $dist/flipper-z-f7-update-$version.{tgz,zip}"
+
+    python3 "$fw/tools/acacia_apps.py" report --out "$dist/apps-report.md" \
+        --tgz "$dist/flipper-z-f7-update-$version.tgz" \
+        || die "the apps report failed a release gate (see above)"
+    echo ">> wrote $dist/apps-report.md"
+}
+
+# Build every app with fbt carrying on past failures, drop imported apps that produced
+# no .fap (falling back to the next-best copy), and repeat until nothing changes.
+build_apps() {
+    local round rc log="$fw/work/faps.log"
+    for round in 1 2 3; do
+        echo ">> building apps (round $round)"
+        (cd "$work" && ./fbt -k faps) > "$log" 2>&1 || true
+        rc=0
+        python3 "$fw/tools/acacia_apps.py" prune --build-dir "$work/build/f7-firmware-C" --log "$log" || rc=$?
+        if [ "$rc" = 0 ]; then
+            commit_tree
+            return
+        fi
+        [ "$rc" = 3 ] || die "acacia_apps.py prune failed"
+    done
+    die "imported apps were still being replaced after 3 build rounds (see $log)"
 }
 
 save_patch() {

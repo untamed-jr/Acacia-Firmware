@@ -5,3 +5,4 @@
 # source is unleashed, roguemaster, or * for either. The reason is shown in the
 # apps report. Radio jammers are always left out, without a line here: any app
 # whose name or description says jam, jammer or jamming.
+unleashed:bad_usb  # duplicate of Momentum's built-in Bad KB (same app, renamed)

@@ -48,6 +48,7 @@ class Candidate:
     source: str
     folder: pathlib.Path
     apps: list
+    referenced: bool = False  # other code in the Momentum tree includes files from this folder
 
     @property
     def main(self):
@@ -173,6 +174,30 @@ def scan(root, source, subdirs):
     return cands
 
 
+SOURCE_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".cc", ".fam", ".scons", ".py"}
+SKIP_DIRS = {".git", "build", "dist", "toolchain", "applications_user"}
+
+
+def external_references(root):
+    """Names of applications/external folders that code outside them refers to."""
+    pattern = re.compile(r"applications/external/([^/\"'\s>]+)/")
+    names = set()
+    root = pathlib.Path(root)
+    stack = [root]
+    while stack:
+        d = stack.pop()
+        for entry in d.iterdir():
+            if entry.is_dir():
+                if entry.name not in SKIP_DIRS:
+                    stack.append(entry)
+            elif entry.suffix in SOURCE_SUFFIXES:
+                rel = entry.relative_to(root).as_posix()
+                for name in pattern.findall(entry.read_text(errors="replace")):
+                    if not rel.startswith(f"applications/external/{name}/"):
+                        names.add(name)
+    return names
+
+
 def group_duplicates(cands):
     parent = list(range(len(cands)))
 
@@ -199,7 +224,7 @@ def _pinned(c, group):
     """A Momentum copy that must not be replaced."""
     if c.source != "momentum":
         return False
-    if not c.rel.startswith("external/") or c.rel.count("/") != 1:
+    if c.referenced or not c.rel.startswith("external/") or c.rel.count("/") != 1:
         return True
     others = set().union(*(o.match_keys() for o in group if o.source != "momentum")) if group else set()
     for app in c.apps:
@@ -251,7 +276,7 @@ def explain(ranked, failed, overrides):
     if len(ranked) == 1:
         return "only copy"
     if _pinned(w, ranked):
-        return "Momentum's copy is kept (built in, or its folder holds other apps)"
+        return "Momentum's copy is kept (built in, used by other Momentum code, or its folder holds other apps)"
     if any(c.key in failed for c in ranked):
         reason = "next-best copy after a build failure"
     elif _override_target(ranked, overrides):
@@ -270,12 +295,13 @@ def drop_ratio_ok(imported, dropped, limit=DROP_LIMIT):
 # ------------------------------------------------------------------ state
 
 def _cand_to_json(c):
-    return {"source": c.source, "folder": str(c.folder), "apps": [dataclasses.asdict(a) for a in c.apps]}
+    return {"source": c.source, "folder": str(c.folder), "referenced": c.referenced,
+            "apps": [dataclasses.asdict(a) for a in c.apps]}
 
 
 def _cand_from_json(d):
     apps = [AppInfo(**{**a, "version": tuple(a["version"]) if a["version"] else None}) for a in d["apps"]]
-    return Candidate(d["source"], pathlib.Path(d["folder"]), apps)
+    return Candidate(d["source"], pathlib.Path(d["folder"]), apps, d.get("referenced", False))
 
 
 def _held_path(state, c):
@@ -318,6 +344,9 @@ def cmd_import(args):
     shutil.rmtree(state["held_root"], ignore_errors=True)
 
     cands = scan(momentum, "momentum", MOMENTUM_DIRS)
+    used = external_references(momentum)
+    for c in cands:
+        c.referenced = c.rel.startswith("external/") and c.folder.name in used
     for source, root in (("unleashed", args.unleashed), ("roguemaster", args.roguemaster)):
         for c in scan(root, source, SOURCE_DIRS[source]):
             reason = blocklist.get(c.key, blocklist.get(f"*:{c.main.appid}"))
@@ -359,6 +388,8 @@ def cmd_prune(args):
     log_lines = pathlib.Path(args.log).read_text(errors="replace").splitlines() if pathlib.Path(args.log).exists() else []
     changed = False
     for g in state["groups"]:
+        if g["winner"] is None:
+            continue  # every copy already failed; nothing of this group ships
         group = [_cand_from_json(d) for d in g["candidates"]]
         winner = next(c for c in group if c.key == g["winner"])
         if winner.source == "momentum" or _fap_built(args.build_dir, winner.main.appid):

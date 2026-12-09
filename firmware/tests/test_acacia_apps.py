@@ -244,6 +244,28 @@ class CliTest(unittest.TestCase):
         self.assertIn("error: boom", text)
         self.assertIn("roguemaster:nrf_jam (FZ nRF24 Jammer): radio jammer", text)
 
+    def test_prune_after_every_copy_failed(self):
+        write_app(self.rm, "applications/external/solo", fam("solo", "Solo"))
+        self.run_import()
+        log = self.build / "faps.log"
+        log.write_text("")
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
+        self.assertFalse((self.mntm / "applications_user/rm_external_solo").exists())
+        # The next round has nothing left to check in that group
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 0)
+
+    def test_momentum_folder_used_by_other_code_is_kept(self):
+        write_app(self.mntm, "applications/external/ir_remote",
+                  fam("ir_remote", "IR Remote", version='"1.0"', weburl="https://github.com/x/ir"))
+        archive = self.mntm / "applications/main/archive"
+        archive.mkdir(parents=True)
+        (archive / "archive_files.c").write_text('#include "applications/external/ir_remote/infrared_remote.h"\n')
+        write_app(self.rm, "applications/external/ir_remote",
+                  fam("ir_remote", "IR Remote", version='"2.0"', weburl="https://github.com/x/ir"))
+        self.assertEqual(self.run_import(), 0)
+        self.assertTrue((self.mntm / "applications/external/ir_remote/application.fam").exists())
+        self.assertFalse((self.mntm / "applications_user/rm_external_ir_remote").exists())
+
     def test_drop_ratio_gate(self):
         self.assertTrue(A.drop_ratio_ok(100, 25))
         self.assertFalse(A.drop_ratio_ok(100, 26))
