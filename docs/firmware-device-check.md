@@ -54,3 +54,11 @@ XP thresholds used below: 300 (level 3 → 4), 1,350 (level 9 → 10).
     delete its `acacia_path` line, copy it back and restart the Flipper. **Masonic Path** shows Not
     chosen and nothing else changed. Put `acacia_path: 7` in the file instead and restart: it loads as
     Scottish Rite (values are clamped to 0–2), and Passport shows a sensible degree.
+11. **Imported game.** Open **Apps → Games → Tetris Modern** (from RogueMaster). It starts, the
+    pieces fall and respond to the buttons, and **Back** exits to the Games list.
+12. **Unleashed Sub-GHz app.** Open **Apps → Sub-GHz → Seed Capturer** (from Unleashed). Its first
+    screen opens without an error, and **Back** exits.
+13. **Replaced Momentum app.** Open **Apps → Tools → Calculator** (a newer copy from RogueMaster
+    replaces Momentum's). It opens and `2+2` gives `4`.
+14. **No duplicate names.** Scroll through **Apps → Games** and **Apps → Sub-GHz**. No name appears
+    twice in either list.
