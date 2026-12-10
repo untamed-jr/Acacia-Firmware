@@ -113,6 +113,15 @@ build() {
     git -C "$work" diff --quiet "$ref" -- targets/f7/api_symbols.csv ||
         die "the firmware API changed (targets/f7/api_symbols.csv); imported apps must not change it"
 
+    # Imported apps live on the SD card and must not grow the firmware, which has only
+    # ~50 bytes of flash to spare. A change to Acacia's own firmware code changes the size
+    # too: then check the new size fits and write it to firmware/FIRMWARE_SIZE.
+    local size expected
+    size=$(stat -c %s "$work/build/f7-firmware-C/firmware.dfu")
+    expected=$(tr -d '[:space:]' <"$fw/FIRMWARE_SIZE")
+    [ "$size" = "$expected" ] ||
+        die "firmware.dfu is $size bytes, firmware/FIRMWARE_SIZE says $expected; imported apps must not change the firmware"
+
     local out="$work/dist/f7-C"
     mkdir -p "$dist"
     cp "$out/flipper-z-f7-update-$version.tgz" "$dist/"
@@ -130,7 +139,9 @@ build() {
 # no .fap (falling back to the next-best copy), and repeat until nothing changes.
 build_apps() {
     local round rc log="$fw/work/faps.log"
-    for round in 1 2 3; do
+    # Each round can only drop copies that failed, so this ends; a group of N copies needs
+    # up to N+1 rounds. The bound only guards against a bug.
+    for round in $(seq 1 10); do
         echo ">> building apps (round $round)"
         python3 "$fw/tools/acacia_apps.py" clean-faps --build-dir "$work/build/f7-firmware-C"
         (cd "$work" && ./fbt -k faps) >"$log" 2>&1 || true
@@ -142,7 +153,7 @@ build_apps() {
         fi
         [ "$rc" = 3 ] || die "acacia_apps.py prune stopped the build (see above and $log)"
     done
-    die "imported apps were still being replaced after 3 build rounds (see $log)"
+    die "imported apps were still being replaced after 10 build rounds (see $log)"
 }
 
 save_patch() {

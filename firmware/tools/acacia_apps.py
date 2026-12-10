@@ -40,6 +40,10 @@ FBT_APPID = re.compile(r"^[a-z0-9_]+$")
 REPLACEABLE_DIRS = {"external", "debug"}
 # If more apps than this fail in one round without a single error line, fbt itself stopped.
 SILENT_FAILURE_LIMIT = 20
+# Manifest keywords other firmwares' fbt knows and Momentum's rejects ("unexpected keyword
+# argument"), so the whole app fails to load. Imports drop them. fap_exclude_libs only keeps
+# libgcc out of the link; without it the app links libgcc as Momentum's own apps do.
+FOREIGN_KEYWORDS = re.compile(r"^[ \t]*fap_exclude_libs\s*=\s*\[[^\]]*\],?[ \t]*\n", re.MULTILINE)
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_STATE = REPO / "firmware" / "work" / "acacia-apps.json"
 
@@ -82,11 +86,17 @@ class Candidate:
             return self.folder.name
         return f"{PREFIX[self.source]}_{self.rel.replace('/', '_')}"
 
+    @property
+    def built_ids(self):
+        """App IDs fbt builds into a .fap of their own: the main app and every other external app."""
+        return [self.main.appid] + [a.appid for a in self.apps if a.apptype == "EXTERNAL" and a is not self.main]
+
     def match_keys(self):
         keys = set()
         for app in self.apps:
             keys.add(("id", app.appid))
-            if norm_name(app.name):
+            # A plugin's name ("menu", "link") is not shown in the Apps menu, so it can't clash
+            if app.apptype != "PLUGIN" and norm_name(app.name):
                 keys.add(("name", norm_name(app.name)))
         return keys
 
@@ -108,6 +118,7 @@ def _shared_args(text, name):
 
 
 def parse_manifest(text):
+    text = re.sub(r"^[ \t]*#.*$", "", text, flags=re.MULTILINE)  # commented-out App( blocks
     apps = []
     for block in re.split(r"(?<![\w.])App\(", text)[1:]:
         block = block + "".join(_shared_args(text, n) for n in re.findall(r"\*\*(\w+)", block))
@@ -151,11 +162,15 @@ def parse_version(raw):
     if raw is None:
         return None
     if isinstance(raw, (tuple, list)):
-        return tuple(raw) if raw and all(isinstance(p, int) for p in raw) else None
-    parts = str(raw).strip().split(".")
-    if not parts or not all(p.isdigit() for p in parts):
-        return None
-    return tuple(int(p) for p in parts)
+        version = tuple(raw) if raw and all(isinstance(p, int) for p in raw) else None
+    else:
+        parts = str(raw).strip().split(".")
+        if not parts or not all(p.isdigit() for p in parts):
+            return None
+        version = tuple(int(p) for p in parts)
+    while version and len(version) > 1 and version[-1] == 0:
+        version = version[:-1]  # "1" and "1.0" are the same version
+    return version
 
 
 def is_jammer(app, folder=""):
@@ -389,7 +404,9 @@ def _apply_winner(state, group_state, old, new):
             if c.source == "momentum" and held.exists():
                 shutil.move(str(held), str(c.folder))
     else:
-        shutil.copytree(new.folder, user / new.dest_name)
+        shutil.copytree(new.folder, user / new.dest_name, symlinks=True)
+        manifest = user / new.dest_name / "application.fam"
+        manifest.write_text(FOREIGN_KEYWORDS.sub("", manifest.read_text(errors="replace")))
         for c in group:
             if c.source == "momentum" and c.folder.exists():
                 held = _held_path(state, c)
@@ -466,8 +483,9 @@ def cmd_clean_faps(args):
     """
     state = json.loads(pathlib.Path(args.state).read_text())
     for c in _imported_winners(state):
-        for fap in pathlib.Path(args.build_dir, ".extapps").rglob(f"{c.main.appid}.fap"):
-            fap.unlink()
+        for appid in c.built_ids:
+            for fap in pathlib.Path(args.build_dir, ".extapps").rglob(f"{appid}.fap"):
+                fap.unlink()
     return 0
 
 
@@ -492,9 +510,12 @@ def cmd_prune(args):
             continue
         # Built, but calls firmware functions this build doesn't export: it would not load
         unresolved = [
-            line.strip() for line in log_lines if f"/{winner.main.appid}.fap: app may not be runnable" in line
+            line.strip()
+            for line in log_lines
+            for appid in winner.built_ids
+            if f"/{appid}.fap: app may not be runnable" in line
         ]
-        if _fap_built(args.build_dir, winner.main.appid) and not unresolved:
+        if all(_fap_built(args.build_dir, appid) for appid in winner.built_ids) and not unresolved:
             continue
         needle = f"applications_user/{winner.dest_name}/"
         mentions = unresolved + [line.strip() for line in log_lines if needle in line]

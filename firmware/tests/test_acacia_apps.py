@@ -58,6 +58,16 @@ class ParsingTest(unittest.TestCase):
         self.assertEqual(apps[0].weburl, "https://x/a")
         self.assertEqual(apps[0].description, "d")
 
+    def test_parse_manifest_ignores_commented_out_apps(self):
+        text = '# App(\n#     appid="old",\n#     name="Old",\n#     apptype=FlipperAppType.EXTERNAL,\n# )\n' + fam(
+            "new", "New"
+        )
+        self.assertEqual([a.appid for a in A.parse_manifest(text)], ["new"])
+
+    def test_versions_equal_up_to_trailing_zeros(self):
+        self.assertEqual(A.parse_version("1"), A.parse_version("1.0"))
+        self.assertLess(A.parse_version("1.0"), A.parse_version("1.0.1"))
+
     def test_norm_name(self):
         self.assertEqual(A.norm_name("4 In A Row"), "4inarow")
         self.assertEqual(A.norm_name("4-in-a-row"), "4inarow")
@@ -65,7 +75,7 @@ class ParsingTest(unittest.TestCase):
     def test_parse_version(self):
         self.assertEqual(A.parse_version("1.10"), (1, 10))
         self.assertGreater(A.parse_version("1.10"), A.parse_version("1.9"))
-        self.assertEqual(A.parse_version((2, 0)), (2, 0))
+        self.assertEqual(A.parse_version((2, 0)), (2,))
         for raw in ("1.2b", "v2", "", None):
             self.assertIsNone(A.parse_version(raw))
 
@@ -106,7 +116,7 @@ class ParsingTest(unittest.TestCase):
         )
         apps = A.parse_manifest(text)
         self.assertEqual(apps[0].apptype, "EXTERNAL")
-        self.assertEqual(apps[0].version, (1, 0))
+        self.assertEqual(apps[0].version, (1,))
         self.assertEqual(apps[0].weburl, "https://github.com/x/poa.git")
 
 
@@ -139,6 +149,17 @@ class GroupingTest(unittest.TestCase):
         m = cand(self.root / "m", "momentum", "applications/external/ap", fam("a_plugin", "Something"))
         groups = A.group_duplicates([r, m])
         self.assertEqual(len(groups), 1)
+
+    def test_plugin_names_do_not_join_groups(self):
+        game = cand(
+            self.root,
+            "roguemaster",
+            "applications/external/elementis",
+            fam("elementis", "Elementis"),
+            fam("elementis_link", "Link", apptype="PLUGIN"),
+        )
+        link = cand(self.root, "roguemaster", "applications/external/link", fam("link_app", "Link"))
+        self.assertEqual(len(A.group_duplicates([game, link])), 2)
 
     def test_destination_folders_are_unique(self):
         u = cand(self.root / "u", "unleashed", "applications/system/snake_game", fam("snake", "Snake"))
@@ -449,10 +470,6 @@ class CliTest(unittest.TestCase):
         self.assertEqual(blocked["foo"], "crashes on start")
         self.assertIn("jammer", blocked["nrf_jam"])
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_unresolved_firmware_symbols_count_as_failure(self):
         write_app(self.rm, "applications/external/cerb", fam("cerberus", "Cerberus"))
         self.run_import()
@@ -483,3 +500,41 @@ if __name__ == "__main__":
         out = self.build / "report.md"
         self.run_cli("report", "--out", str(out), "--tgz", str(tgz))
         self.assertIn("roguemaster:odd (Odd): manifest not understood", out.read_text())
+
+    def test_import_drops_manifest_keywords_momentum_does_not_know(self):
+        folder = write_app(self.unl, "applications/system/ra", fam("remote_analyzer", "Remote Analyzer"))
+        manifest = folder / "application.fam"
+        manifest.write_text(manifest.read_text().replace(")", '    fap_exclude_libs=["gcc"],\n)'))
+        self.run_import()
+        imported = (self.mntm / "applications_user/unl_system_ra/application.fam").read_text()
+        self.assertNotIn("fap_exclude_libs", imported)
+        self.assertIn('appid="remote_analyzer"', imported)
+        self.assertIn("fap_exclude_libs", manifest.read_text())  # the source is left alone
+
+    def test_import_copies_dangling_symlinks(self):
+        folder = write_app(self.rm, "applications/external/odd", fam("odd", "Odd"))
+        (folder / "broken").symlink_to(folder / "missing")
+        self.assertEqual(self.run_import(), 0)
+        self.assertTrue((self.mntm / "applications_user/rm_external_odd/application.fam").exists())
+
+    def test_every_app_in_an_imported_folder_must_build(self):
+        write_app(self.rm, "applications/external/poa", fam("poa", "Prince"), fam("poa_ex", "Prince Experimental"))
+        self.run_import()
+        (self.build / ".extapps" / "poa.fap").write_bytes(b"fap")
+        log = self.build / "faps.log"
+        log.write_text("applications_user/rm_external_poa/ex.c:1: error: boom\n")
+        self.assertEqual(self.run_cli("prune", "--build-dir", str(self.build), "--log", str(log)), 3)
+        failure = json.loads(self.state.read_text())["groups"][0]["failures"][0]
+        self.assertIn("boom", failure["error"])
+
+    def test_clean_faps_removes_every_app_of_an_import(self):
+        write_app(self.rm, "applications/external/poa", fam("poa", "Prince"), fam("poa_ex", "Prince Experimental"))
+        self.run_import()
+        for name in ("poa.fap", "poa_ex.fap"):
+            (self.build / ".extapps" / name).write_bytes(b"old")
+        self.run_cli("clean-faps", "--build-dir", str(self.build))
+        self.assertEqual(list((self.build / ".extapps").iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

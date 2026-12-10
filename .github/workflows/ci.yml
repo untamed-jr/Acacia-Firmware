@@ -59,16 +59,39 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install Pillow heatshrink2
-      - uses: actions/cache@v4
+      # restore and save are separate so the downloads are kept even when the build fails
+      - uses: actions/cache/restore@v4
+        id: toolchain
         with:
           path: .fbt-toolchain
           key: fbt-toolchain-${{ hashFiles('firmware/MOMENTUM_REF') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: sources
         with:
           path: firmware/sources
           key: app-sources-${{ hashFiles('firmware/UNLEASHED_REF', 'firmware/ROGUEMASTER_REF') }}
       - name: Build Acacia Firmware
         run: ACACIA_VERSION=acacia-dev bash firmware/build.sh build
+      - uses: actions/cache/save@v4
+        if: always() && steps.toolchain.outputs.cache-hit != 'true' && hashFiles('.fbt-toolchain/**') != ''
+        with:
+          path: .fbt-toolchain
+          key: fbt-toolchain-${{ hashFiles('firmware/MOMENTUM_REF') }}
+      - uses: actions/cache/save@v4
+        if: always() && steps.sources.outputs.cache-hit != 'true' && hashFiles('firmware/sources/**') != ''
+        with:
+          path: firmware/sources
+          key: app-sources-${{ hashFiles('firmware/UNLEASHED_REF', 'firmware/ROGUEMASTER_REF') }}
+      - name: Keep the build logs when the build fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Acacia-Firmware-build-logs
+          path: |
+            firmware/work/faps.log
+            firmware/work/acacia-apps.json
+            firmware/dist/apps-report.md
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: Acacia-Firmware-acacia-dev
