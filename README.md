@@ -58,7 +58,7 @@ The first time your Flipper reaches level 4, the level-up shows **Choose your pa
 
 ## Apps (Acacia Firmware)
 
-Acacia Firmware ships Momentum's own apps plus the apps from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins) that Momentum doesn't already have and that build against it. The current build has **1,012 apps** on the SD card: 778 of them come from RogueMaster (775) and Unleashed (3), and 40 Momentum apps were swapped for a newer copy of the same app. They are external apps, so they live on the SD card and cost no firmware space.
+Acacia Firmware ships Momentum's own apps plus the apps from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins) that Momentum doesn't already have and that build against it. The current build has **1,013 apps** on the SD card: 779 of them come from RogueMaster (775) and Unleashed (4), and 40 Momentum apps were swapped for a newer copy of the same app. They are external apps, so they live on the SD card and cost no firmware space.
 
 - **No duplicates.** When two firmwares carry the same app (the same app ID or the same name), only one copy ships. Momentum's copy is kept when it is part of the firmware; otherwise the copy that builds wins, then the newer version of the same project, then Momentum, Unleashed and RogueMaster in that order. A few picks are made by hand in [`firmware/apps/overrides.txt`](firmware/apps/overrides.txt).
 - **Every app is built against Momentum.** An app that doesn't compile is left out, and the next-best copy ships if there is one.
@@ -152,6 +152,7 @@ theme/tools/check_pack.py     Verifies a packed pack
 theme/tools/asset_packer.py   Momentum's asset packer, vendored unchanged
 theme/tools/stock/            Stock Momentum profile-screen frame the Acacia version is based on
 firmware/MOMENTUM_REF         The Momentum release Acacia Firmware is built on
+firmware/FIRMWARE_SIZE        Expected size of firmware.dfu; the build stops if imported apps change it
 firmware/UNLEASHED_REF        The Unleashed commit extra apps are taken from
 firmware/ROGUEMASTER_REF      The RogueMaster commit extra apps are taken from
 firmware/apps/                Blocklist and hand-picked duplicate winners for the imported apps
