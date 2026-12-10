@@ -7,3 +7,6 @@
 # app that is built into the firmware, or whose folder holds other apps, is
 # always kept and cannot be overridden.
 cfs_tag_writer = roguemaster:cfs_tag_writer_plus  # CFS Tag Writer+ is the maintained fork (v1.5 against v1.0)
+chief_cooker = roguemaster:chief_cooker  # same project; Momentum's manifest only has the template's commented-out version, RogueMaster's is 1.1
+simon_says = roguemaster:simon_says  # same project; Momentum's version is commented out (0.1), RogueMaster's is 0.2
+seader = roguemaster:seader  # same project (bettse/seader): 4.2 against Momentum's 3.4; RogueMaster lists its GitHub URL instead of seader.ericbetts.dev
