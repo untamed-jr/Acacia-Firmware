@@ -58,7 +58,7 @@ The first time your Flipper reaches level 4, the level-up shows **Choose your pa
 
 ## Apps (Acacia Firmware)
 
-Acacia Firmware ships Momentum's own apps plus the apps from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins) that Momentum doesn't already have and that build against it. The current build has **1,013 apps** on the SD card: 779 of them come from RogueMaster (775) and Unleashed (4), and 40 Momentum apps were swapped for a newer copy of the same app. They are external apps, so they live on the SD card and cost no firmware space.
+Acacia Firmware ships Momentum's own apps plus the apps from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins) that Momentum doesn't already have and that build against it. The current build has **1,039 apps** on the SD card: 806 of them come from RogueMaster (802) and Unleashed (4), and 41 Momentum apps were swapped for a newer copy of the same app. They are external apps, so they live on the SD card and cost no firmware space.
 
 - **No duplicates.** When two firmwares carry the same app (the same app ID or the same name), only one copy ships. Momentum's copy is kept when it is part of the firmware; otherwise the copy that builds wins, then the newer version of the same project, then Momentum, Unleashed and RogueMaster in that order. A few picks are made by hand in [`firmware/apps/overrides.txt`](firmware/apps/overrides.txt).
 - **Every app is built against Momentum.** An app that doesn't compile is left out, and the next-best copy ships if there is one.
